@@ -17,43 +17,82 @@ interface HeroProps {
 
 export default function Hero({ projects, setCurrentPage, setSelectedProjectId }: HeroProps) {
   return (
-    <section className="relative pt-16 pb-24 lg:pt-24 lg:pb-32 overflow-hidden bg-[#F4F4EE] border-b border-slate-200/60">
+    <section className="relative pt-7 pb-10 sm:pt-16 sm:pb-24 lg:pt-24 lg:pb-32 overflow-hidden bg-[#F4F4EE] border-b border-slate-200/60">
       <div
-        className="absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_100%_0%,rgba(200,245,66,0.20),transparent_70%),radial-gradient(ellipse_50%_42%_at_0%_0%,rgba(200,245,66,0.16),transparent_70%)] pointer-events-none"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_85%_55%_at_0%_0%,rgba(200,245,66,0.44),transparent_72%),radial-gradient(ellipse_85%_55%_at_100%_0%,rgba(212,245,66,0.40),transparent_72%),radial-gradient(ellipse_95%_45%_at_50%_0%,rgba(200,245,66,0.26),transparent_75%)] sm:bg-[radial-gradient(ellipse_55%_45%_at_100%_0%,rgba(200,245,66,0.20),transparent_70%),radial-gradient(ellipse_50%_42%_at_0%_0%,rgba(200,245,66,0.16),transparent_70%)] pointer-events-none"
         aria-hidden="true"
       />
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e5df_1px,transparent_1px)] bg-[size:4rem_1rem] opacity-40 pointer-events-none" />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
         
-        <div className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-3 px-5 py-3 sm:px-5 sm:py-2.5 rounded-3xl sm:rounded-full bg-white border border-slate-200 shadow-sm mb-6 max-w-full animate-hero-pill">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex -space-x-2">
+        <div className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-3 px-0 py-0 sm:px-5 sm:py-2.5 sm:rounded-full sm:bg-white sm:border sm:border-slate-200 sm:shadow-sm mb-4 sm:mb-6 max-w-full animate-hero-pill">
+          <div className="flex items-center gap-1.5 sm:gap-3">
+            {/* Mobile platform logo circles */}
+            <div className="flex sm:hidden -space-x-2 items-center" aria-hidden="true">
+              {/* Green Upwork circle */}
+              <span className="w-8 h-8 rounded-full bg-[#14A800] border-2 border-[#F4F4EE] flex items-center justify-center text-white font-black text-[11px] tracking-tighter shadow-2xs">
+                Up
+              </span>
+              {/* Black emblem circle */}
+              <span className="w-8 h-8 rounded-full bg-black border-2 border-[#F4F4EE] flex items-center justify-center text-amber-300 shadow-2xs">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M8 7v10M12 7a4 4 0 0 1 0 8H8M13 15l3 2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              {/* Multicolour circle */}
+              <span className="w-8 h-8 rounded-full bg-white border-2 border-[#F4F4EE] flex items-center justify-center shadow-2xs">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                  <path d="M6 6h9l-3 4H6V6Z" fill="#0ACF83" />
+                  <path d="M6 10h8l-3 4H6v-4Z" fill="#3B82F6" />
+                  <path d="M6 14h5l-2 4H6v-4Z" fill="#A855F7" />
+                </svg>
+              </span>
+              {/* Black 'C' circle */}
+              <span className="w-8 h-8 rounded-full bg-black border-2 border-[#F4F4EE] flex items-center justify-center text-white shadow-2xs">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M16.5 7.5a6.5 6.5 0 1 0 0 9" strokeLinecap="round" />
+                  <path d="M14.5 9.5a3.5 3.5 0 1 0 0 5" strokeLinecap="round" stroke="#F59E0B" />
+                </svg>
+              </span>
+            </div>
+
+            {/* Desktop client avatars */}
+            <div className="hidden sm:flex -space-x-2">
               <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Client" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
               <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Client" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
               <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80" alt="Client" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
             </div>
-            <span className="px-2.5 py-0.5 lg:px-3.5 lg:py-1 rounded-full bg-black text-white text-[11px] lg:text-sm font-bold whitespace-nowrap">300+ Projects</span>
+
+            <span className="px-3 py-1 sm:px-2.5 sm:py-0.5 lg:px-3.5 lg:py-1 rounded-full bg-black text-white text-xs sm:text-[11px] lg:text-sm font-bold whitespace-nowrap">
+              <span className="sm:hidden">300+</span>
+              <span className="hidden sm:inline">300+ Projects</span>
+            </span>
           </div>
           <span className="hidden sm:inline text-slate-300">|</span>
-          <div className="flex items-center gap-2 whitespace-nowrap">
+          <div className="flex items-center justify-center gap-2 whitespace-nowrap">
             <div className="flex items-center gap-1 text-amber-500">
               {[...Array(5)].map((_, i) => (
                 <Star key={i} className="w-3.5 h-3.5 lg:w-5 lg:h-5 fill-amber-500 text-amber-500" />
               ))}
             </div>
-            <span className="text-xs lg:text-lg font-bold text-slate-900 whitespace-nowrap">5.0 Top Rated Plus</span>
+            <span className="sm:hidden text-xs font-bold text-black whitespace-nowrap">
+              5.0 <span className="text-slate-400 mx-0.5">•</span> Top Rated Plus
+            </span>
+            <span className="hidden sm:inline text-xs lg:text-lg font-bold text-slate-900 whitespace-nowrap">
+              5.0 Top Rated Plus
+            </span>
           </div>
         </div>
 
-        <h1 className="text-5xl sm:text-7xl lg:text-[88px] font-black text-slate-950 tracking-tight leading-[1.05] mb-6">
+        <h1 className="text-[42px] sm:text-7xl lg:text-[88px] font-black text-slate-950 tracking-tight leading-[1.02] sm:leading-[1.05] mb-3 sm:mb-6">
           <span className="block animate-hero-line-1">Your creative partner.</span>
-          <span className="block font-italic-serif font-normal text-6xl sm:text-8xl lg:text-[92px] text-black animate-hero-line-2">
+          <span className="block font-italic-serif font-normal text-[50px] sm:text-8xl lg:text-[92px] leading-[0.95] sm:leading-[1.05] mt-1 sm:mt-0 text-black animate-hero-line-2">
             From idea to launch.
           </span>
         </h1>
 
-        <p className="text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto mb-8 font-medium leading-relaxed animate-hero-sub">
+        <p className="text-base sm:text-xl text-slate-600 max-w-2xl mx-auto mb-5 sm:mb-8 font-medium leading-snug sm:leading-relaxed animate-hero-sub">
           I design, build, and animate digital experiences, working directly with you every step of the way.
         </p>
 
@@ -74,7 +113,13 @@ export default function Hero({ projects, setCurrentPage, setSelectedProjectId }:
                       : 'bg-white text-slate-800 border-slate-200 font-semibold'
                   }`}
                 >
-                  <span className="w-2 h-2 lg:w-3 lg:h-3 rounded-full bg-[#C8F542] shrink-0" />
+                  <span
+                    className={`rounded-full shrink-0 ${
+                      s.active
+                        ? 'w-2 h-2 lg:w-3 lg:h-3 bg-[#C8F542]'
+                        : 'w-3 h-3 border-[3px] border-black bg-[#C8F542] lg:border-0'
+                    }`}
+                  />
                   <span className="text-xs lg:text-[16px] whitespace-nowrap">{s.label}</span>
                 </div>
                 {idx < arr.length - 1 && (
@@ -90,7 +135,7 @@ export default function Hero({ projects, setCurrentPage, setSelectedProjectId }:
 
       </div>
 
-      <div className="mt-12 marquee-container overflow-hidden pt-6 pb-8">
+      <div className="mt-4 sm:mt-12 marquee-container overflow-hidden pt-3 pb-4 sm:pt-6 sm:pb-8">
         <div className="animate-marquee-track">
           {[0, 1].map((dupIndex) => (
             <div

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Menu, X, ChevronDown, TrendingUp, Zap, Star } from 'lucide-react';
+import { ArrowUpRight, X, ChevronDown, TrendingUp, Zap, Star } from 'lucide-react';
 
 interface NavbarProps {
   currentPage: string;
@@ -301,7 +301,14 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
           className="lg:hidden w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-md"
           aria-label="Toggle Menu"
         >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {mobileMenuOpen ? (
+            <X className="w-5 h-5" />
+          ) : (
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <line x1="7" y1="9.5" x2="17" y2="9.5" />
+              <line x1="7" y1="14.5" x2="17" y2="14.5" />
+            </svg>
+          )}
         </button>
 
       </div>
