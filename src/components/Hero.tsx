@@ -1,0 +1,130 @@
+import React from 'react';
+import { Star } from 'lucide-react';
+import { Project } from '../data/projects';
+
+const HERO_MARQUEE_IMAGES: Record<string, string> = {
+  sportefy: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?w=900&auto=format&fit=crop&q=80',
+  shopl: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=900&auto=format&fit=crop&q=80',
+  'cofe-cloud': 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&auto=format&fit=crop&q=80',
+  'nova-saas': 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=900&auto=format&fit=crop&q=80',
+};
+
+interface HeroProps {
+  projects: Project[];
+  setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  setSelectedProjectId: (id: string) => void;
+}
+
+export default function Hero({ projects, setCurrentPage, setSelectedProjectId }: HeroProps) {
+  return (
+    <section className="relative pt-16 pb-24 lg:pt-24 lg:pb-32 overflow-hidden bg-[#F4F4EE] border-b border-slate-200/60">
+      <div
+        className="absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_100%_0%,rgba(200,245,66,0.20),transparent_70%),radial-gradient(ellipse_50%_42%_at_0%_0%,rgba(200,245,66,0.16),transparent_70%)] pointer-events-none"
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e5df_1px,transparent_1px)] bg-[size:4rem_1rem] opacity-40 pointer-events-none" />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        
+        <div className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-3 px-5 py-3 sm:px-5 sm:py-2.5 rounded-3xl sm:rounded-full bg-white border border-slate-200 shadow-sm mb-6 max-w-full animate-hero-pill">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex -space-x-2">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Client" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Client" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
+              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80" alt="Client" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
+            </div>
+            <span className="px-2.5 py-0.5 lg:px-3.5 lg:py-1 rounded-full bg-black text-white text-[11px] lg:text-sm font-bold whitespace-nowrap">300+ Projects</span>
+          </div>
+          <span className="hidden sm:inline text-slate-300">|</span>
+          <div className="flex items-center gap-2 whitespace-nowrap">
+            <div className="flex items-center gap-1 text-amber-500">
+              {[...Array(5)].map((_, i) => (
+                <Star key={i} className="w-3.5 h-3.5 lg:w-5 lg:h-5 fill-amber-500 text-amber-500" />
+              ))}
+            </div>
+            <span className="text-xs lg:text-lg font-bold text-slate-900 whitespace-nowrap">5.0 Top Rated Plus</span>
+          </div>
+        </div>
+
+        <h1 className="text-5xl sm:text-7xl lg:text-[88px] font-black text-slate-950 tracking-tight leading-[1.05] mb-6">
+          <span className="block animate-hero-line-1">Your creative partner.</span>
+          <span className="block font-italic-serif font-normal text-6xl sm:text-8xl lg:text-[92px] text-black animate-hero-line-2">
+            From idea to launch.
+          </span>
+        </h1>
+
+        <p className="text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto mb-8 font-medium leading-relaxed animate-hero-sub">
+          I design, build, and animate digital experiences, working directly with you every step of the way.
+        </p>
+
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 lg:gap-0">
+            {[
+              { label: 'Strategy', active: false, animClass: 'animate-hero-step-0' },
+              { label: 'Design', active: false, animClass: 'animate-hero-step-1' },
+              { label: 'Build', active: false, animClass: 'animate-hero-step-2' },
+              { label: 'Animation', active: false, animClass: 'animate-hero-step-3' },
+              { label: 'Launch', active: true, animClass: 'animate-hero-step-4' }
+            ].map((s, idx, arr) => (
+              <React.Fragment key={s.label}>
+                <div
+                  className={`px-3.5 py-1.5 lg:h-[50px] lg:px-6 lg:py-0 rounded-full border inline-flex items-center gap-2 lg:gap-3 shadow-xs ${s.animClass} ${
+                    s.active
+                      ? 'bg-black text-white border-black font-bold'
+                      : 'bg-white text-slate-800 border-slate-200 font-semibold'
+                  }`}
+                >
+                  <span className="w-2 h-2 lg:w-3 lg:h-3 rounded-full bg-[#C8F542] shrink-0" />
+                  <span className="text-xs lg:text-[16px] whitespace-nowrap">{s.label}</span>
+                </div>
+                {idx < arr.length - 1 && (
+                  <div
+                    className={`hidden lg:block w-8 xl:w-10 border-t-2 border-dashed border-slate-300 mx-1.5 ${s.animClass}`}
+                    aria-hidden="true"
+                  />
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+
+      </div>
+
+      <div className="mt-12 marquee-container overflow-hidden pt-6 pb-8">
+        <div className="animate-marquee-track">
+          {[0, 1].map((dupIndex) => (
+            <div
+              key={dupIndex}
+              aria-hidden={dupIndex === 1}
+              className="flex gap-6 pr-6 shrink-0"
+            >
+              {projects.slice(0, 4).map((p, idx) => (
+                <div
+                  key={`${dupIndex}-${p.id}`}
+                  onClick={() => { setSelectedProjectId(p.id); setCurrentPage('project-detail'); }}
+                  className={`min-w-[320px] sm:min-w-[400px] h-72 rounded-3xl relative overflow-hidden cursor-pointer group shadow-lg hover:shadow-xl hover:-translate-y-2 transition-all duration-300 ease-out shrink-0 border border-slate-200 bg-white ${
+                    idx % 2 === 0 ? '-rotate-[2.5deg]' : 'rotate-[2.5deg]'
+                  }`}
+                >
+                  <img
+                    src={
+                      HERO_MARQUEE_IMAGES[p.id] ||
+                      'https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?w=900&auto=format&fit=crop&q=80'
+                    }
+                    alt={p.title}
+                    className="w-full h-full object-cover"
+                    loading="eager"
+                  />
+                  <div className="absolute bottom-4 left-4 w-max px-4 py-2 rounded-full bg-white text-slate-900 shadow-xl flex items-center gap-2">
+                    <span className="text-xs font-black">{p.title}</span>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase">{p.category}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

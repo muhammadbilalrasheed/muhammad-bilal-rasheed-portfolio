@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #F4F4EE;
+    color: #111111;
+    font-family: 'Outfit', sans-serif;
+  }
+}
+
+.font-italic-serif {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+}
+
+.bg-lime-accent {
+  background-color: #C8F542;
+}
+
+.text-lime-accent {
+  color: #C8F542;
+}
+
+.border-lime-accent {
+  border-color: #C8F542;
+}
+
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-nav-in {
+  animation: heroFadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+
+.animate-hero-pill {
+  animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.animate-hero-line-1 {
+  animation: heroFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.animate-hero-line-2 {
+  animation: heroFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
+}
+
+.animate-hero-sub {
+  animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 480ms both;
+}
+
+.animate-hero-step-0 {
+  animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 580ms both;
+}
+
+.animate-hero-step-1 {
+  animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 660ms both;
+}
+
+.animate-hero-step-2 {
+  animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 740ms both;
+}
+
+.animate-hero-step-3 {
+  animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 820ms both;
+}
+
+.animate-hero-step-4 {
+  animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 900ms both;
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 50s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .animate-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nav-in,
+  .animate-hero-pill,
+  .animate-hero-line-1,
+  .animate-hero-line-2,
+  .animate-hero-sub,
+  .animate-hero-step-0,
+  .animate-hero-step-1,
+  .animate-hero-step-2,
+  .animate-hero-step-3,
+  .animate-hero-step-4,
+  .animate-marquee-track {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
