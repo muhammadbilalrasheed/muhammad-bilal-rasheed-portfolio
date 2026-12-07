@@ -81,15 +81,6 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
           : 'max-lg:bg-transparent max-lg:shadow-none'
       }`}
     >
-      {/* Mobile transparent top hero background layer (scroll = 0 on Home) */}
-      {!isScrolled && currentPage === 'home' && (
-        <div className="lg:hidden absolute inset-0 -z-10 pointer-events-none overflow-hidden" aria-hidden="true">
-          <div
-            className="absolute inset-0 bg-[radial-gradient(ellipse_85%_140%_at_0%_0%,rgba(200,245,66,0.44),transparent_72%),radial-gradient(ellipse_85%_140%_at_100%_0%,rgba(212,245,66,0.40),transparent_72%),radial-gradient(ellipse_95%_100%_at_50%_0%,rgba(200,245,66,0.26),transparent_75%)]"
-          />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e5df_1px,transparent_1px)] bg-[size:4rem_1rem] opacity-40" />
-        </div>
-      )}
       <div className="py-2 lg:py-0 flex items-center justify-between">
         
         {/* Left: Avatar + Name (floating at top, white rounded-full pill on desktop scroll) */}

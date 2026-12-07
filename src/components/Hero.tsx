@@ -17,7 +17,7 @@ interface HeroProps {
 
 export default function Hero({ projects, setCurrentPage, setSelectedProjectId }: HeroProps) {
   return (
-    <section className="relative pt-7 pb-10 sm:pt-16 sm:pb-24 lg:pt-24 lg:pb-32 overflow-hidden bg-[#F4F4EE] border-b border-slate-200/60">
+    <section className="relative -mt-16 lg:mt-0 pt-[92px] pb-10 sm:pt-32 sm:pb-24 lg:pt-24 lg:pb-32 overflow-hidden bg-[#F4F4EE] border-b border-slate-200/60">
       <div
         className="absolute inset-0 bg-[radial-gradient(ellipse_85%_55%_at_0%_0%,rgba(200,245,66,0.44),transparent_72%),radial-gradient(ellipse_85%_55%_at_100%_0%,rgba(212,245,66,0.40),transparent_72%),radial-gradient(ellipse_95%_45%_at_50%_0%,rgba(200,245,66,0.26),transparent_75%)] sm:bg-[radial-gradient(ellipse_55%_45%_at_100%_0%,rgba(200,245,66,0.20),transparent_70%),radial-gradient(ellipse_50%_42%_at_0%_0%,rgba(200,245,66,0.16),transparent_70%)] pointer-events-none"
         aria-hidden="true"
