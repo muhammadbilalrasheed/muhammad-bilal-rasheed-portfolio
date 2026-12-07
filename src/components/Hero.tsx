@@ -135,19 +135,19 @@ export default function Hero({ projects, setCurrentPage, setSelectedProjectId }:
 
       </div>
 
-      <div className="mt-4 sm:mt-12 marquee-container overflow-hidden pt-3 pb-4 sm:pt-6 sm:pb-8">
+      <div className="mt-3 sm:mt-12 marquee-container overflow-hidden pt-2 pb-3 sm:pt-6 sm:pb-8">
         <div className="animate-marquee-track">
           {[0, 1].map((dupIndex) => (
             <div
               key={dupIndex}
               aria-hidden={dupIndex === 1}
-              className="flex gap-6 pr-6 shrink-0"
+              className="flex gap-3 sm:gap-6 pr-3 sm:pr-6 shrink-0"
             >
               {projects.slice(0, 4).map((p, idx) => (
                 <div
                   key={`${dupIndex}-${p.id}`}
                   onClick={() => { setSelectedProjectId(p.id); setCurrentPage('project-detail'); }}
-                  className={`min-w-[320px] sm:min-w-[400px] h-72 rounded-3xl relative overflow-hidden cursor-pointer group shadow-lg hover:shadow-xl hover:-translate-y-2 transition-all duration-300 ease-out shrink-0 border border-slate-200 bg-white ${
+                  className={`w-[190px] min-w-[190px] sm:w-auto sm:min-w-[400px] h-[175px] sm:h-72 rounded-2xl sm:rounded-3xl relative overflow-hidden cursor-pointer group shadow-md sm:shadow-lg hover:shadow-xl hover:-translate-y-1.5 sm:hover:-translate-y-2 transition-all duration-300 ease-out shrink-0 border border-slate-200 bg-white ${
                     idx % 2 === 0 ? '-rotate-[2.5deg]' : 'rotate-[2.5deg]'
                   }`}
                 >
@@ -160,9 +160,9 @@ export default function Hero({ projects, setCurrentPage, setSelectedProjectId }:
                     className="w-full h-full object-cover"
                     loading="eager"
                   />
-                  <div className="absolute bottom-4 left-4 w-max px-4 py-2 rounded-full bg-white text-slate-900 shadow-xl flex items-center gap-2">
-                    <span className="text-xs font-black">{p.title}</span>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase">{p.category}</span>
+                  <div className="absolute bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 w-max max-w-[calc(100%-1.25rem)] px-2.5 py-1 sm:px-4 sm:py-2 rounded-full bg-white text-slate-900 shadow-md sm:shadow-xl flex items-center gap-1.5 sm:gap-2">
+                    <span className="text-[11px] sm:text-xs font-black truncate">{p.title}</span>
+                    <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase shrink-0">{p.category}</span>
                   </div>
                 </div>
               ))}
