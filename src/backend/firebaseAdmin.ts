@@ -1,8 +1,8 @@
-import { initializeApp, getApps, cert, App } from 'firebase-admin/app';
+import { initializeApp, getApps, cert, applicationDefault, App } from 'firebase-admin/app';
 import { getAuth, Auth } from 'firebase-admin/auth';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
 
-// Initialize Firebase Admin with credentials from environment variables only
+// Initialize Firebase Admin with credentials from environment variables or Application Default Credentials
 // Do NOT hardcode service account private keys
 const projectId = process.env.FIREBASE_PROJECT_ID || 'professional-portfolio-a752e';
 const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
@@ -18,12 +18,15 @@ if (getApps().length === 0) {
         clientEmail,
         privateKey,
       }),
+      projectId,
       storageBucket: `${projectId}.firebasestorage.app`,
     });
   } else {
-    // Placeholder initialization without credentials until environment variables are supplied
+    // Initialise with Application Default Credentials (ADC) for Google Cloud Shell / GCP
     adminApp = initializeApp({
+      credential: applicationDefault(),
       projectId,
+      storageBucket: `${projectId}.firebasestorage.app`,
     });
   }
 } else {
