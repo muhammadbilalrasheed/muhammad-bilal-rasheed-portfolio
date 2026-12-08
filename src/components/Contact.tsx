@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Sparkles, ArrowRight, Star, ExternalLink } from 'lucide-react';
 import { SiteSettings } from '../types';
+import { submitContactMessage } from '../lib/firestore';
 
 const previewProjects = [
   { name: 'Lumin', category: 'Fintech SaaS', gradient: 'from-slate-900 via-zinc-800 to-slate-700' },
@@ -35,6 +36,7 @@ export default function Contact({ siteSettings }: ContactProps) {
   });
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formLoading, setFormLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -65,13 +67,25 @@ export default function Contact({ siteSettings }: ContactProps) {
     return () => observer.disconnect();
   }, []);
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormLoading(true);
-    setTimeout(() => {
-      setFormLoading(false);
+    setFormError(null);
+    try {
+      await submitContactMessage({
+        name: formData.name,
+        email: formData.email,
+        service: formData.service,
+        budget: formData.budget,
+        message: formData.message,
+      });
       setFormSubmitted(true);
-    }, 1000);
+    } catch (err) {
+      console.error('Failed to submit contact message:', err);
+      setFormError('Could not send your inquiry right now. Please try again.');
+    } finally {
+      setFormLoading(false);
+    }
   };
 
   return (
@@ -210,6 +224,12 @@ export default function Contact({ siteSettings }: ContactProps) {
                   className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:border-black focus:bg-white transition-all text-sm font-medium resize-none"
                 />
               </div>
+
+              {formError && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+                  {formError}
+                </div>
+              )}
 
               <button
                 type="submit"

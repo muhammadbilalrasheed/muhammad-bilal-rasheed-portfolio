@@ -45,6 +45,7 @@ export default function AdminLayout({
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
           unreadCount={unreadCount}
+          onOpenMessages={() => onSelectTab('messages')}
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 [background-image:radial-gradient(#d8d8ce_1px,transparent_1px)] [background-size:16px_16px]">

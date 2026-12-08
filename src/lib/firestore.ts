@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  addDoc,
   getDocs,
   getDoc,
   setDoc,
@@ -16,6 +17,7 @@ import {
   Service,
   Faq,
   SiteSettings,
+  ContactMessage,
   AppUser,
   UserRole,
 } from '../types';
@@ -657,4 +659,136 @@ export async function setUserBlocked(
     },
     { merge: true }
   );
+}
+
+/**
+ * Submit a new public contact inquiry into Firestore 'contactMessages' collection (unread by default).
+ */
+export async function submitContactMessage(payload: {
+  name: string;
+  email: string;
+  service?: string;
+  budget?: string;
+  message: string;
+}): Promise<string> {
+  const cleanService = (payload.service || '').trim();
+  const docData: Record<string, unknown> = {
+    name: payload.name.trim(),
+    email: payload.email.trim(),
+    service: cleanService,
+    services: cleanService ? [cleanService] : [],
+    budget: (payload.budget || '').trim(),
+    message: payload.message.trim(),
+    read: false,
+    replied: false,
+    status: 'new',
+    createdAt: new Date().toISOString(),
+  };
+
+  const docRef = await addDoc(collection(db, 'contactMessages'), docData);
+  return docRef.id;
+}
+
+function normalizeContactMessage(id: string, data: Partial<ContactMessage>): ContactMessage {
+  const isReplied = Boolean(data.replied || data.status === 'replied');
+  const isRead =
+    typeof data.read === 'boolean'
+      ? data.read
+      : data.status === 'read' || data.status === 'replied' || data.status === 'archived';
+  const resolvedStatus: ContactMessage['status'] =
+    data.status || (isReplied ? 'replied' : isRead ? 'read' : 'new');
+
+  return {
+    id,
+    name: data.name || 'Anonymous',
+    email: data.email || '',
+    subject: data.subject,
+    service: data.service || (Array.isArray(data.services) ? data.services[0] : undefined),
+    services: data.services,
+    budget: data.budget,
+    message: data.message || '',
+    read: isRead,
+    replied: isReplied,
+    repliedAt: data.repliedAt,
+    status: resolvedStatus,
+    createdAt: data.createdAt || new Date().toISOString(),
+    updatedAt: data.updatedAt,
+  };
+}
+
+/**
+ * Fetch all contact messages from Firestore 'contactMessages' ordered newest first.
+ */
+export async function getContactMessages(): Promise<ContactMessage[]> {
+  let items: ContactMessage[] = [];
+  try {
+    const q = query(collection(db, 'contactMessages'), orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    items = snapshot.docs.map((d) =>
+      normalizeContactMessage(d.id, d.data() as Partial<ContactMessage>)
+    );
+  } catch (err) {
+    console.warn('Error fetching contactMessages with orderBy, falling back to unordered fetch:', err);
+    const snapshot = await getDocs(collection(db, 'contactMessages'));
+    items = snapshot.docs.map((d) =>
+      normalizeContactMessage(d.id, d.data() as Partial<ContactMessage>)
+    );
+  }
+
+  return items.sort((a, b) => {
+    const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return (Number.isNaN(timeB) ? 0 : timeB) - (Number.isNaN(timeA) ? 0 : timeA);
+  });
+}
+
+/**
+ * Mark a contact message as read or unread in Firestore 'contactMessages'.
+ */
+export async function updateContactMessageRead(
+  messageId: string,
+  read: boolean,
+  currentlyReplied = false
+): Promise<void> {
+  const docRef = doc(db, 'contactMessages', messageId);
+  await setDoc(
+    docRef,
+    {
+      read,
+      status: read ? (currentlyReplied ? 'replied' : 'read') : 'new',
+      updatedAt: new Date().toISOString(),
+    },
+    { merge: true }
+  );
+}
+
+/**
+ * Toggle replied status on a contact message in Firestore 'contactMessages'.
+ */
+export async function updateContactMessageReplied(
+  messageId: string,
+  replied: boolean,
+  currentlyRead = true
+): Promise<void> {
+  const docRef = doc(db, 'contactMessages', messageId);
+  const now = new Date().toISOString();
+  await setDoc(
+    docRef,
+    {
+      replied,
+      repliedAt: replied ? now : null,
+      read: replied ? true : currentlyRead,
+      status: replied ? 'replied' : currentlyRead ? 'read' : 'new',
+      updatedAt: now,
+    },
+    { merge: true }
+  );
+}
+
+/**
+ * Permanently delete a contact message document from Firestore 'contactMessages'.
+ */
+export async function deleteContactMessage(messageId: string): Promise<void> {
+  const docRef = doc(db, 'contactMessages', messageId);
+  await deleteDoc(docRef);
 }

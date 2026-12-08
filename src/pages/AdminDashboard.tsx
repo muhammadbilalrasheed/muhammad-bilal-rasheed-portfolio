@@ -11,7 +11,6 @@ import {
   Plus,
   Edit2,
   Inbox,
-  HelpCircle,
 } from 'lucide-react';
 import { AdminTab } from '../components/admin/AdminSidebar';
 import { AdminDashboardData, fetchAdminDashboardData } from '../lib/admin';
@@ -69,103 +68,6 @@ export default function AdminDashboard({
       (p.tags || []).some((t) => t.toLowerCase().includes(q))
     );
   });
-
-  // Render placeholder for sub-pages scheduled in Phase 2 Step 13
-  if (
-    currentTab !== 'dashboard' &&
-    currentTab !== 'projects' &&
-    currentTab !== 'quick-projects' &&
-    currentTab !== 'testimonials' &&
-    currentTab !== 'services' &&
-    currentTab !== 'faq' &&
-    currentTab !== 'site-settings' &&
-    currentTab !== 'users'
-  ) {
-    const tabDetails: Record<
-      Exclude<
-        AdminTab,
-        | 'dashboard'
-        | 'projects'
-        | 'quick-projects'
-        | 'testimonials'
-        | 'services'
-        | 'faq'
-        | 'site-settings'
-        | 'users'
-      >,
-      { title: string; phase: string; icon: React.ElementType; description: string }
-    > = {
-      messages: {
-        title: 'Inquiries & Messages',
-        phase: 'Phase 2 Step 13',
-        icon: Mail,
-        description: 'View client inquiries, contact submissions, and communication logs.',
-      },
-    };
-
-    const info = tabDetails[currentTab];
-    const TabIcon = info.icon;
-
-    return (
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
-          <div>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-black text-[#C8F542] flex items-center justify-center shadow-xs">
-                <TabIcon className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-black text-slate-950 tracking-tight">{info.title}</h2>
-                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">{info.description}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#C8F542] text-black">
-              {info.phase}
-            </span>
-            <button
-              onClick={() => onSelectTab('dashboard')}
-              className="px-4 py-2 rounded-full text-xs font-bold bg-black text-white hover:bg-slate-900 transition-colors min-h-[44px]"
-            >
-              Back to Dashboard
-            </button>
-          </div>
-        </div>
-
-        {/* Content module container */}
-        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 shadow-xl text-center max-w-2xl mx-auto my-8">
-          <div className="w-16 h-16 rounded-2xl bg-[#F4F4EE] flex items-center justify-center mx-auto mb-4 text-black">
-            <TabIcon className="w-8 h-8 text-black" />
-          </div>
-          <h3 className="text-2xl font-black text-slate-950 mb-2">{info.title} Module</h3>
-          <p className="text-sm text-slate-600 mb-6 leading-relaxed">
-            Data is connected and synced with Firestore database{' '}
-            <code className="px-2 py-0.5 bg-slate-100 rounded-md text-xs font-mono font-bold text-slate-800">
-              default
-            </code>
-            . Full CRUD management workflows will be activated in {info.phase}.
-          </p>
-
-          <div className="inline-flex flex-wrap items-center justify-center gap-3">
-            <button
-              onClick={() => onSelectTab('dashboard')}
-              className="px-6 py-3 rounded-full bg-black text-white text-xs font-bold hover:bg-slate-900 transition-colors min-h-[44px] shadow-sm"
-            >
-              Return to Overview
-            </button>
-            <button
-              onClick={onViewLiveSite}
-              className="px-6 py-3 rounded-full bg-white border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-100 transition-colors min-h-[44px] shadow-2xs"
-            >
-              View on Live Site
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   // Dashboard Home View
   return (
@@ -293,8 +195,12 @@ export default function AdminDashboard({
           </button>
 
           {/* Card 4: Messages (contactMessages count) */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between min-h-[148px]">
-            <div className="flex items-start justify-between">
+          <button
+            type="button"
+            onClick={() => onSelectTab('messages')}
+            className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-black/20 transition-all text-left flex flex-col justify-between min-h-[148px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C8F542]"
+          >
+            <div className="flex items-start justify-between w-full">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                   Messages
@@ -320,7 +226,7 @@ export default function AdminDashboard({
                 </>
               )}
             </div>
-          </div>
+          </button>
 
           {/* Card 5: Services (6) */}
           <button

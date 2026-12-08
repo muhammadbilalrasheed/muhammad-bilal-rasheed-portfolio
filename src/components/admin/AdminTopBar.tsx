@@ -8,6 +8,7 @@ interface AdminTopBarProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   unreadCount?: number;
+  onOpenMessages?: () => void;
 }
 
 export default function AdminTopBar({
@@ -16,6 +17,7 @@ export default function AdminTopBar({
   searchQuery,
   onSearchChange,
   unreadCount = 0,
+  onOpenMessages,
 }: AdminTopBarProps) {
   const { user, appUser } = useAdminAuth();
 
@@ -69,6 +71,8 @@ export default function AdminTopBar({
         {/* Notification Bell */}
         <div className="relative">
           <button
+            type="button"
+            onClick={onOpenMessages}
             className="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors relative min-h-[44px] min-w-[44px] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[#C8F542]"
             aria-label="Notifications"
             title={`${unreadCount} unread message${unreadCount === 1 ? '' : 's'}`}

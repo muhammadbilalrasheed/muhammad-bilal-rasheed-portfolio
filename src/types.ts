@@ -182,12 +182,16 @@ export interface ContactMessage {
   name: string;
   email: string;
   subject?: string;
-  message: string;
-  budget?: string;
+  service?: string;
   services?: string[];
+  budget?: string;
+  message: string;
   read?: boolean;
+  replied?: boolean;
+  repliedAt?: string | number | Date;
   status?: 'new' | 'read' | 'replied' | 'archived';
   createdAt: string | number | Date;
+  updatedAt?: string | number | Date;
 }
 
 export type UserRole = 'admin' | 'editor' | 'viewer';

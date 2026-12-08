@@ -6,6 +6,7 @@ interface ConfirmDeleteModalProps {
   title: string;
   itemName?: string;
   message?: string;
+  confirmLabel?: string;
   isDeleting?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -16,6 +17,7 @@ export default function ConfirmDeleteModal({
   title,
   itemName,
   message,
+  confirmLabel = 'Delete Project',
   isDeleting = false,
   onConfirm,
   onCancel,
@@ -101,7 +103,7 @@ export default function ConfirmDeleteModal({
             ) : (
               <>
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Delete Project</span>
+                <span>{confirmLabel}</span>
               </>
             )}
           </button>

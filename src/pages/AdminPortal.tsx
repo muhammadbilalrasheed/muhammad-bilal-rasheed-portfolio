@@ -9,6 +9,7 @@ import AdminServices from './AdminServices';
 import AdminFaqs from './AdminFaqs';
 import AdminSettings from './AdminSettings';
 import AdminUsers from './AdminUsers';
+import AdminMessages from './AdminMessages';
 import AdminLogin from './AdminLogin';
 import Toast, { ToastMessage } from '../components/admin/Toast';
 import { AdminTab } from '../components/admin/AdminSidebar';
@@ -27,7 +28,8 @@ interface AdminPortalProps {
     | 'services'
     | 'faq'
     | 'settings'
-    | 'users';
+    | 'users'
+    | 'messages';
 }
 
 const tabTitles: Record<AdminTab, string> = {
@@ -52,6 +54,9 @@ export default function AdminPortal({
   const [currentTab, setCurrentTab] = useState<AdminTab>(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase();
+      if (path.includes('/admin/messages')) {
+        return 'messages';
+      }
       if (path.includes('/admin/users')) {
         return 'users';
       }
@@ -74,6 +79,7 @@ export default function AdminPortal({
         return 'projects';
       }
     }
+    if (initialMode === 'messages') return 'messages';
     if (initialMode === 'users') return 'users';
     if (initialMode === 'settings') return 'site-settings';
     if (initialMode === 'faq') return 'faq';
@@ -91,7 +97,9 @@ export default function AdminPortal({
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname.toLowerCase();
-      if (path.includes('/admin/users')) {
+      if (path.includes('/admin/messages')) {
+        setCurrentTab('messages');
+      } else if (path.includes('/admin/users')) {
         setCurrentTab('users');
       } else if (path.includes('/admin/settings') || path.includes('/admin/site-settings')) {
         setCurrentTab('site-settings');
@@ -147,7 +155,11 @@ export default function AdminPortal({
   // Sync tab with URL history
   const handleSelectTab = (tab: AdminTab) => {
     setCurrentTab(tab);
-    if (tab === 'users') {
+    if (tab === 'messages') {
+      if (!window.location.pathname.toLowerCase().includes('/admin/messages')) {
+        window.history.pushState(null, '', '/admin/messages');
+      }
+    } else if (tab === 'users') {
       if (!window.location.pathname.toLowerCase().includes('/admin/users')) {
         window.history.pushState(null, '', '/admin/users');
       }
@@ -193,7 +205,7 @@ export default function AdminPortal({
           // Non-blocking
         });
     }
-  }, [isAdmin]);
+  }, [isAdmin, currentTab]);
 
   // If initial Firebase Auth session check is still resolving
   if (loading) {
@@ -264,6 +276,11 @@ export default function AdminPortal({
             setPortalToast({ type: 'error', message: msg });
             handleSelectTab('dashboard');
           }}
+        />
+      ) : currentTab === 'messages' ? (
+        <AdminMessages
+          onViewLiveSite={onNavigateHome}
+          onUnreadCountChange={setUnreadCount}
         />
       ) : (
         <AdminDashboard
