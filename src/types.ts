@@ -162,6 +162,11 @@ export interface SiteSettings {
   headline: string;
   tagline: string;
   bio: string;
+  avatar?: string;
+  phone?: string;
+  location?: string;
+  yearsExperience?: string;
+  footerText?: string;
   availability: string;
   rating: string;
   projectsCompleted: string;

@@ -1,12 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, X, ChevronDown, TrendingUp, Zap, Star } from 'lucide-react';
+import { SiteSettings } from '../types';
+
+const DEFAULT_AVATAR =
+  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
 
 interface NavbarProps {
   currentPage: string;
   setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  siteSettings?: SiteSettings | null;
 }
 
-export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
+export default function Navbar({ currentPage, setCurrentPage, siteSettings }: NavbarProps) {
+  const rawSettings = (siteSettings || {}) as unknown as Record<string, unknown>;
+  const displayName =
+    (typeof rawSettings.fullName === 'string' && rawSettings.fullName.trim()) ||
+    siteSettings?.name?.trim() ||
+    'Muhammad Bilal Rasheed';
+  const avatarSrc = siteSettings?.avatar?.trim() || DEFAULT_AVATAR;
+  const ratingText =
+    (siteSettings?.stats?.rating !== undefined && String(siteSettings.stats.rating).trim()) ||
+    siteSettings?.rating?.trim() ||
+    '5.0';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [workDropdownOpen, setWorkDropdownOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -95,8 +110,8 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
           <div className="relative shrink-0">
             <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-full overflow-hidden border-2 border-slate-200 group-hover:border-[#C8F542] transition-colors">
               <img
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
-                alt="Muhammad Bilal Rasheed"
+                src={avatarSrc}
+                alt={displayName}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -109,7 +124,7 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
           </div>
           <div>
             <span className="text-sm lg:text-[21px] font-extrabold lg:font-bold tracking-tight text-slate-900 block whitespace-nowrap group-hover:text-black transition-colors">
-              Muhammad Bilal Rasheed
+              {displayName}
             </span>
           </div>
         </button>
@@ -335,13 +350,13 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
             >
               <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-slate-200 shrink-0">
                 <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
-                  alt="Muhammad Bilal Rasheed"
+                  src={avatarSrc}
+                  alt={displayName}
                   className="w-full h-full object-cover"
                 />
               </div>
               <span className="text-sm font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
-                Muhammad Bilal Rasheed
+                {displayName}
               </span>
             </button>
 
@@ -434,7 +449,7 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
           <div className="pt-4">
             <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-700 mb-4">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span>5.0 · Top Rated Plus on Upwork</span>
+              <span>{ratingText} · Top Rated Plus on Upwork</span>
             </div>
             <a
               href="#contact"

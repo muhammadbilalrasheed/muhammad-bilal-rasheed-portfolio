@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Star } from 'lucide-react';
 import { getSiteSettings } from '../lib/firestore';
+import { SiteSettings } from '../types';
 
 interface StatCounts {
   jobSuccess: number;
@@ -10,45 +11,80 @@ interface StatCounts {
   hours: number;
 }
 
-const TARGET_COUNTS: StatCounts = {
+const FALLBACK_COUNTS: StatCounts = {
   jobSuccess: 100,
   rating: 5.0,
   reviews: 190,
-  jobs: 300,
-  hours: 8.8,
+  jobs: 190,
+  hours: 9.4,
 };
 
-export default function About() {
+function parsePositiveNumber(value: unknown, fallback: number, isInt = false): number {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value > 0 ? (isInt ? Math.round(value) : value) : fallback;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return fallback;
+    const parsed = isInt ? parseInt(trimmed, 10) : parseFloat(trimmed);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+  }
+  return fallback;
+}
+
+function parseStatsFromSettings(settings: SiteSettings): StatCounts {
+  const s = (settings.stats || {}) as Record<string, unknown>;
+  const raw = settings as unknown as Record<string, unknown>;
+
+  const parsedJobSuccess = parsePositiveNumber(
+    s.jobSuccess ?? s.jobSuccessScore ?? raw.jobSuccess ?? raw.jobSuccessScore,
+    FALLBACK_COUNTS.jobSuccess,
+    true
+  );
+  const parsedRating = parsePositiveNumber(
+    s.rating ?? raw.rating,
+    FALLBACK_COUNTS.rating
+  );
+  const parsedReviews = parsePositiveNumber(
+    s.reviews ?? raw.reviews,
+    FALLBACK_COUNTS.reviews,
+    true
+  );
+  const parsedJobs = parsePositiveNumber(
+    s.totalJobs ?? s.jobsCompleted ?? s.jobs ?? raw.totalJobs ?? raw.jobsCompleted ?? raw.projectsCompleted,
+    FALLBACK_COUNTS.jobs,
+    true
+  );
+  const parsedHours = parsePositiveNumber(
+    s.hoursWorked ?? s.hours ?? raw.hoursWorked,
+    FALLBACK_COUNTS.hours
+  );
+
+  return {
+    jobSuccess: parsedJobSuccess,
+    rating: parsedRating,
+    reviews: parsedReviews,
+    jobs: parsedJobs,
+    hours: parsedHours,
+  };
+}
+
+interface AboutProps {
+  siteSettings?: SiteSettings | null;
+}
+
+export default function About({ siteSettings }: AboutProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [targetCounts, setTargetCounts] = useState<StatCounts>(TARGET_COUNTS);
-  const [counts, setCounts] = useState<StatCounts>({
-    jobSuccess: 0,
-    rating: 0,
-    reviews: 0,
-    jobs: 0,
-    hours: 0,
-  });
+  const [fetchedSettings, setFetchedSettings] = useState<SiteSettings | null>(null);
 
   useEffect(() => {
+    if (siteSettings !== undefined) return;
     let isMounted = true;
     getSiteSettings()
       .then((settings) => {
-        if (!isMounted || !settings?.stats) return;
-        const s = settings.stats;
-        const parsedJobSuccess = typeof s.jobSuccess === 'number' ? s.jobSuccess : parseFloat(String(s.jobSuccess)) || TARGET_COUNTS.jobSuccess;
-        const parsedRating = typeof s.rating === 'number' ? s.rating : parseFloat(String(s.rating)) || TARGET_COUNTS.rating;
-        const parsedReviews = typeof s.reviews === 'number' ? s.reviews : parseInt(String(s.reviews), 10) || TARGET_COUNTS.reviews;
-        const parsedJobs = typeof s.totalJobs === 'number' ? s.totalJobs : parseInt(String(s.totalJobs || s.jobs), 10) || TARGET_COUNTS.jobs;
-        const parsedHours = typeof s.hoursWorked === 'number' ? s.hoursWorked : parseFloat(String(s.hoursWorked || s.hours)) || TARGET_COUNTS.hours;
-
-        setTargetCounts({
-          jobSuccess: parsedJobSuccess,
-          rating: parsedRating,
-          reviews: parsedReviews,
-          jobs: parsedJobs,
-          hours: parsedHours,
-        });
+        if (isMounted && settings) {
+          setFetchedSettings(settings);
+        }
       })
       .catch((err) => {
         console.warn('Error fetching siteSettings stats from Firestore, falling back to static:', err);
@@ -57,75 +93,40 @@ export default function About() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [siteSettings]);
 
-  useEffect(() => {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const activeSettings = siteSettings ?? fetchedSettings;
+  const counts = activeSettings
+    ? parseStatsFromSettings(activeSettings)
+    : FALLBACK_COUNTS;
 
-    if (prefersReducedMotion) {
-      setIsVisible(true);
-      setCounts(targetCounts);
-      return;
-    }
+  const rawSettings = (activeSettings || {}) as unknown as Record<string, unknown>;
+  const introName =
+    (typeof rawSettings.fullName === 'string' && rawSettings.fullName.trim()) ||
+    (typeof rawSettings.name === 'string' && rawSettings.name.trim()) ||
+    'Muhammad Bilal Rasheed';
 
-    const node = sectionRef.current;
-    if (!node) return;
+  const DEFAULT_AFTER_NAME =
+    'a web designer and developer partnering directly with founders and product teams. Over the past 10+ years, I’ve delivered 300+ websites, apps, and SaaS products that users love.';
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
+  const storedBio =
+    typeof rawSettings.bio === 'string' ? rawSettings.bio.trim() : '';
+
+  let afterNameText = DEFAULT_AFTER_NAME;
+  const startsWithIm = /^I[’']m\b/i.test(storedBio);
+  if (storedBio) {
+    if (startsWithIm) {
+      const firstComma = storedBio.indexOf(',');
+      if (firstComma !== -1) {
+        const remainder = storedBio.slice(firstComma + 1).trim();
+        if (remainder) {
+          afterNameText = remainder;
         }
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion) {
-      setCounts(targetCounts);
-      return;
-    }
-
-    let rafId = 0;
-    const duration = 1400;
-    const startTime = performance.now();
-
-    const animate = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-
-      setCounts({
-        jobSuccess: Math.round(targetCounts.jobSuccess * eased),
-        rating: Number((targetCounts.rating * eased).toFixed(1)),
-        reviews: Math.round(targetCounts.reviews * eased),
-        jobs: Math.round(targetCounts.jobs * eased),
-        hours: Number((targetCounts.hours * eased).toFixed(1)),
-      });
-
-      if (progress < 1) {
-        rafId = requestAnimationFrame(animate);
-      } else {
-        setCounts(targetCounts);
       }
-    };
-
-    rafId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafId);
-  }, [isVisible, targetCounts]);
+    } else {
+      afterNameText = storedBio;
+    }
+  }
 
   return (
     <section
@@ -135,19 +136,25 @@ export default function About() {
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         {/* Heading + Bio */}
-        <div
-          className={`transition-all duration-700 ease-out ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-          }`}
-        >
+        <div className="transition-all duration-700 ease-out opacity-100 translate-y-0">
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-950 tracking-tight mb-5">
             About <span className="font-italic-serif font-normal text-slate-950">Me</span>
           </h2>
 
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto mb-6">
-            I’m <strong className="font-bold text-slate-950">Muhammad Bilal Rasheed</strong>, a web
-            designer and developer partnering directly with founders and product teams. Over the
-            past 10+ years, I’ve delivered 300+ websites, apps, and SaaS products that users love.
+            {!storedBio || startsWithIm ? (
+              <>
+                {'I’m '}
+                <span className="font-bold text-slate-950">{introName}</span>
+                {`, ${afterNameText}`}
+              </>
+            ) : (
+              <>
+                {'I’m '}
+                <span className="font-bold text-slate-950">{introName}</span>
+                {` — ${afterNameText}`}
+              </>
+            )}
           </p>
 
           {/* FEATURED IN pill + logo icons + black role pill */}
@@ -199,17 +206,13 @@ export default function About() {
             </div>
 
             <span className="px-3.5 py-1.5 rounded-full bg-black text-white text-[11px] sm:text-xs font-semibold whitespace-nowrap">
-              Web Designer · Developer · Creative Partner
+              {activeSettings?.title?.trim() || 'Web Designer · Developer · Creative Partner'}
             </span>
           </div>
         </div>
 
         {/* 4 Stat Cards in One Row */}
-        <div
-          className={`grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12 transition-all duration-700 delay-150 ease-out ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-          }`}
-        >
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12 transition-all duration-700 delay-150 ease-out opacity-100 translate-y-0">
           {/* Card 1: Black 100% Job Success */}
           <div className="p-6 rounded-2xl bg-black text-white shadow-md text-left flex flex-col justify-between min-h-[168px]">
             <div>
@@ -275,11 +278,7 @@ export default function About() {
         </div>
 
         {/* Logos Row with Icons */}
-        <div
-          className={`flex flex-wrap items-center justify-center gap-x-8 gap-y-4 pt-2 transition-all duration-700 delay-300 ease-out ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-          }`}
-        >
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 pt-2 transition-all duration-700 delay-300 ease-out opacity-100 translate-y-0">
           <div className="flex items-center gap-2 text-slate-700 font-semibold text-sm">
             <span className="w-5 h-5 rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 flex items-center justify-center text-white shrink-0">
               <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">

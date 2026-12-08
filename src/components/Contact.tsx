@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Sparkles, ArrowRight, Star, ExternalLink } from 'lucide-react';
+import { SiteSettings } from '../types';
 
 const previewProjects = [
   { name: 'Lumin', category: 'Fintech SaaS', gradient: 'from-slate-900 via-zinc-800 to-slate-700' },
@@ -9,7 +10,22 @@ const previewProjects = [
   { name: 'Trikl', category: 'Branding & Web', gradient: 'from-zinc-900 via-slate-800 to-neutral-900' }
 ];
 
-export default function Contact() {
+interface ContactProps {
+  siteSettings?: SiteSettings | null;
+}
+
+export default function Contact({ siteSettings }: ContactProps) {
+  const rawSettings = (siteSettings || {}) as unknown as Record<string, unknown>;
+  const displayName =
+    (typeof rawSettings.fullName === 'string' && rawSettings.fullName.trim()) ||
+    siteSettings?.name?.trim() ||
+    'Muhammad Bilal Rasheed';
+  const ratingText = siteSettings?.rating?.trim() || '5.0';
+  const projectsBadge = siteSettings?.projectsCompleted?.trim() || '300+';
+  const upworkHref =
+    siteSettings?.upworkUrl?.trim() ||
+    siteSettings?.socialLinks?.find((s) => s.platform.toLowerCase() === 'upwork')?.url ||
+    'https://upwork.com';
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -72,7 +88,7 @@ export default function Contact() {
           <div className="text-center max-w-2xl mx-auto mb-10">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black text-[#C8F542] text-xs font-bold mb-4">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span>5.0 Top Rated Plus</span>
+              <span>{ratingText} Top Rated Plus</span>
             </div>
             
             <h2 className="text-4xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">
@@ -102,7 +118,7 @@ export default function Contact() {
 
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black text-white text-xs font-bold shadow-md">
               <Sparkles className="w-3.5 h-3.5 text-[#C8F542]" />
-              <span>MUHAMMAD BILAL RASHEED — PROJECTS is next. 300+ projects, First screens in 24h</span>
+              <span>{displayName.toUpperCase()} — PROJECTS is next. {projectsBadge} projects, First screens in 24h</span>
             </div>
           </div>
 
@@ -113,7 +129,7 @@ export default function Contact() {
               </div>
               <h3 className="text-2xl font-bold text-slate-900 mb-2">Message Sent Successfully!</h3>
               <p className="text-slate-600 max-w-md mx-auto mb-6">
-                Thank you for reaching out, {formData.name || 'there'}. Muhammad Bilal Rasheed has received your project inquiry and will reply shortly at <span className="font-semibold text-slate-900">{formData.email}</span>.
+                Thank you for reaching out, {formData.name || 'there'}. {displayName} has received your project inquiry and will reply shortly at <span className="font-semibold text-slate-900">{formData.email}</span>.
               </p>
               <button
                 onClick={() => {
@@ -219,7 +235,7 @@ export default function Contact() {
 
           <div className="mt-8 text-center">
             <a
-              href="https://upwork.com"
+              href={upworkHref}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 text-xs font-bold text-black hover:underline"

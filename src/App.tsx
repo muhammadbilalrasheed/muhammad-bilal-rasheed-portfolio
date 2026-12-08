@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
@@ -8,6 +8,8 @@ import HowIWork from './pages/HowIWork';
 import ProjectDetail from './pages/ProjectDetail';
 import AdminPortal from './pages/AdminPortal';
 import { AdminAuthProvider } from './context/AdminAuthContext';
+import { getSiteSettings } from './lib/firestore';
+import { SiteSettings } from './types';
 
 type PublicRoute = 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail';
 type AppRoute = PublicRoute | 'admin' | 'admin-login';
@@ -28,6 +30,21 @@ export default function App() {
 
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('sportefy');
+  const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
+
+  const refreshSiteSettings = useCallback(() => {
+    getSiteSettings()
+      .then((settings) => {
+        if (settings) setSiteSettings(settings);
+      })
+      .catch((err) => {
+        console.warn('Error fetching siteSettings in App:', err);
+      });
+  }, []);
+
+  useEffect(() => {
+    refreshSiteSettings();
+  }, [refreshSiteSettings]);
 
   // Handle browser back/forward buttons
   useEffect(() => {
@@ -77,6 +94,7 @@ export default function App() {
   };
 
   const handleNavigateHomeFromAdmin = () => {
+    refreshSiteSettings();
     window.history.pushState(null, '', '/');
     setRoute('home');
   };
@@ -89,13 +107,22 @@ export default function App() {
             initialMode={route === 'admin-login' ? 'login' : 'dashboard'}
             onNavigateHome={handleNavigateHomeFromAdmin}
             onRouteChange={setRoute}
+            onSettingsSaved={refreshSiteSettings}
           />
         ) : (
           <>
-            <Navbar currentPage={route} setCurrentPage={handleNavigatePublic} />
+            <Navbar
+              currentPage={route}
+              setCurrentPage={handleNavigatePublic}
+              siteSettings={siteSettings}
+            />
 
             {route === 'home' && (
-              <Home setCurrentPage={handleNavigatePublic} setSelectedProjectId={setSelectedProjectId} />
+              <Home
+                setCurrentPage={handleNavigatePublic}
+                setSelectedProjectId={setSelectedProjectId}
+                siteSettings={siteSettings}
+              />
             )}
 
             {route === 'all-work' && (
@@ -118,7 +145,7 @@ export default function App() {
               />
             )}
 
-            <Footer setCurrentPage={handleNavigatePublic} />
+            <Footer setCurrentPage={handleNavigatePublic} siteSettings={siteSettings} />
           </>
         )}
       </div>

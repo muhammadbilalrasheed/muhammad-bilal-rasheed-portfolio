@@ -1,6 +1,6 @@
 import React from 'react';
 import { Star } from 'lucide-react';
-import { Project } from '../types';
+import { Project, SiteSettings } from '../types';
 
 const HERO_MARQUEE_IMAGES: Record<string, string> = {
   sportefy: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?w=900&auto=format&fit=crop&q=80',
@@ -14,9 +14,37 @@ interface HeroProps {
   loading?: boolean;
   setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
   setSelectedProjectId: (id: string) => void;
+  siteSettings?: SiteSettings | null;
 }
 
-export default function Hero({ projects, setCurrentPage, setSelectedProjectId }: HeroProps) {
+export default function Hero({
+  projects,
+  setCurrentPage,
+  setSelectedProjectId,
+  siteSettings,
+}: HeroProps) {
+  const projectsBadge =
+    siteSettings?.projectsCompleted?.trim() ||
+    (siteSettings?.stats?.totalJobs ? `${siteSettings.stats.totalJobs}+` : '300+');
+  const ratingText =
+    (siteSettings?.stats?.rating !== undefined && String(siteSettings.stats.rating).trim()) ||
+    siteSettings?.rating?.trim() ||
+    '5.0';
+  const rawHeadline =
+    siteSettings?.headline?.trim() || 'Your creative partner. From idea to launch.';
+  const dotIdx = rawHeadline.indexOf('.');
+  const headlineLine1 =
+    dotIdx !== -1 && dotIdx < rawHeadline.length - 1
+      ? rawHeadline.slice(0, dotIdx + 1).trim()
+      : rawHeadline;
+  const headlineLine2 =
+    dotIdx !== -1 && dotIdx < rawHeadline.length - 1
+      ? rawHeadline.slice(dotIdx + 1).trim()
+      : '';
+  const subtext =
+    siteSettings?.tagline?.trim() ||
+    'I design, build, and animate digital experiences, working directly with you every step of the way.';
+
   return (
     <section className="relative -mt-16 lg:mt-0 pt-[92px] pb-10 sm:pt-32 sm:pb-24 lg:pt-24 lg:pb-32 overflow-hidden bg-[#F4F4EE] border-b border-slate-200/60">
       <div
@@ -66,8 +94,8 @@ export default function Hero({ projects, setCurrentPage, setSelectedProjectId }:
             </div>
 
             <span className="px-3 py-1 sm:px-2.5 sm:py-0.5 lg:px-3.5 lg:py-1 rounded-full bg-black text-white text-xs sm:text-[11px] lg:text-sm font-bold whitespace-nowrap">
-              <span className="sm:hidden">300+</span>
-              <span className="hidden sm:inline">300+ Projects</span>
+              <span className="sm:hidden">{projectsBadge}</span>
+              <span className="hidden sm:inline">{projectsBadge} Projects</span>
             </span>
           </div>
           <span className="hidden sm:inline text-slate-300">|</span>
@@ -78,23 +106,25 @@ export default function Hero({ projects, setCurrentPage, setSelectedProjectId }:
               ))}
             </div>
             <span className="sm:hidden text-xs font-bold text-black whitespace-nowrap">
-              5.0 <span className="text-slate-400 mx-0.5">•</span> Top Rated Plus
+              {ratingText} <span className="text-slate-400 mx-0.5">•</span> Top Rated Plus
             </span>
             <span className="hidden sm:inline text-xs lg:text-lg font-bold text-slate-900 whitespace-nowrap">
-              5.0 Top Rated Plus
+              {ratingText} Top Rated Plus
             </span>
           </div>
         </div>
 
         <h1 className="text-[42px] sm:text-7xl lg:text-[88px] font-black text-slate-950 tracking-tight leading-[1.02] sm:leading-[1.05] mb-3 sm:mb-6">
-          <span className="block animate-hero-line-1">Your creative partner.</span>
-          <span className="block font-italic-serif font-normal text-[50px] sm:text-8xl lg:text-[92px] leading-[0.95] sm:leading-[1.05] mt-1 sm:mt-0 text-black animate-hero-line-2">
-            From idea to launch.
-          </span>
+          <span className="block animate-hero-line-1">{headlineLine1}</span>
+          {headlineLine2 && (
+            <span className="block font-italic-serif font-normal text-[50px] sm:text-8xl lg:text-[92px] leading-[0.95] sm:leading-[1.05] mt-1 sm:mt-0 text-black animate-hero-line-2">
+              {headlineLine2}
+            </span>
+          )}
         </h1>
 
         <p className="text-base sm:text-xl text-slate-600 max-w-2xl mx-auto mb-5 sm:mb-8 font-medium leading-snug sm:leading-relaxed animate-hero-sub">
-          I design, build, and animate digital experiences, working directly with you every step of the way.
+          {subtext}
         </p>
 
         <div className="max-w-5xl mx-auto">

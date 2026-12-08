@@ -1,11 +1,37 @@
 import React from 'react';
 import { Star } from 'lucide-react';
+import { SiteSettings } from '../types';
 
 interface FooterProps {
   setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  siteSettings?: SiteSettings | null;
 }
 
-export default function Footer({ setCurrentPage }: FooterProps) {
+const DEFAULT_FOOTER_TEXT =
+  'Professional Web Designer & Developer. Crafting high-performance digital products from Karachi & Dubai to the world.';
+
+export default function Footer({ setCurrentPage, siteSettings }: FooterProps) {
+  const rawSettings = (siteSettings || {}) as unknown as Record<string, unknown>;
+  const displayName =
+    (typeof rawSettings.fullName === 'string' && rawSettings.fullName.trim()) ||
+    siteSettings?.name?.trim() ||
+    'Muhammad Bilal Rasheed';
+  const footerDescription = siteSettings?.footerText?.trim() || DEFAULT_FOOTER_TEXT;
+  const ratingText =
+    (siteSettings?.stats?.rating !== undefined && String(siteSettings.stats.rating).trim()) ||
+    siteSettings?.rating?.trim() ||
+    '5.0';
+  const projectsBadge =
+    siteSettings?.projectsCompleted?.trim() ||
+    (siteSettings?.stats?.totalJobs ? `${siteSettings.stats.totalJobs}+` : '300+');
+  const socialLinks =
+    siteSettings?.socialLinks && siteSettings.socialLinks.length > 0
+      ? siteSettings.socialLinks
+      : [
+          { platform: 'LinkedIn', url: 'https://linkedin.com' },
+          { platform: 'Upwork', url: siteSettings?.upworkUrl || 'https://upwork.com' },
+        ];
+
   return (
     <footer className="bg-black text-white py-16 border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -13,14 +39,14 @@ export default function Footer({ setCurrentPage }: FooterProps) {
           
           <div className="md:col-span-2">
             <span className="text-2xl font-black tracking-tight text-white block mb-3">
-              Muhammad Bilal Rasheed<span className="text-[#C8F542]">.</span>
+              {displayName}<span className="text-[#C8F542]">.</span>
             </span>
             <p className="text-slate-400 text-sm max-w-sm mb-6 leading-relaxed">
-              Professional Web Designer & Developer. Crafting high-performance digital products from Karachi & Dubai to the world.
+              {footerDescription}
             </p>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-white text-xs font-semibold">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span>5.0 Top Rated Plus • 300+ Projects</span>
+              <span>{ratingText} Top Rated Plus • {projectsBadge} Projects</span>
             </div>
           </div>
 
@@ -57,15 +83,34 @@ export default function Footer({ setCurrentPage }: FooterProps) {
             <ul className="space-y-3 text-sm font-medium text-slate-300">
               <li><a href="#contact" onClick={() => setCurrentPage('home')} className="hover:text-[#C8F542] transition-colors">Start A Project</a></li>
               <li><button onClick={() => setCurrentPage('process')} className="hover:text-[#C8F542] transition-colors">How I Work</button></li>
-              <li><a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-[#C8F542] transition-colors">LinkedIn Profile</a></li>
-              <li><a href="https://upwork.com" target="_blank" rel="noreferrer" className="hover:text-[#C8F542] transition-colors">Upwork Verified</a></li>
+              {socialLinks.map((link, idx) => {
+                const p = link.platform.trim();
+                const label =
+                  p.toLowerCase() === 'linkedin'
+                    ? 'LinkedIn Profile'
+                    : p.toLowerCase() === 'upwork'
+                    ? 'Upwork Verified'
+                    : p;
+                return (
+                  <li key={`${p}-${idx}`}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-[#C8F542] transition-colors"
+                    >
+                      {label}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
         </div>
 
         <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© {new Date().getFullYear()} Muhammad Bilal Rasheed. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {displayName}. All rights reserved.</p>
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="px-4 py-2 rounded-full bg-white/10 text-white hover:bg-[#C8F542] hover:text-black transition-all"

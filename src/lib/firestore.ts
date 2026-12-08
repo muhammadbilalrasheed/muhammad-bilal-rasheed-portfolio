@@ -527,3 +527,25 @@ export async function getFaqById(faqId: string): Promise<Faq | null> {
     return null;
   }
 }
+
+/**
+ * Save / merge siteSettings document 'main' in Firestore database 'default'.
+ */
+export async function updateSiteSettings(
+  settingsData: Partial<SiteSettings>
+): Promise<void> {
+  const docRef = doc(db, 'siteSettings', 'main');
+  const cleanData: Record<string, unknown> = {
+    ...settingsData,
+    updatedAt: new Date().toISOString(),
+  };
+
+  delete cleanData.id;
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  await setDoc(docRef, cleanData, { merge: true });
+}

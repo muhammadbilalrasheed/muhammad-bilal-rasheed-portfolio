@@ -10,14 +10,19 @@ import FAQ from '../components/FAQ';
 import Contact from '../components/Contact';
 import { projectsData } from '../data/projects';
 import { getProjects } from '../lib/firestore';
-import { Project } from '../types';
+import { Project, SiteSettings } from '../types';
 
 interface HomeProps {
   setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
   setSelectedProjectId: (id: string) => void;
+  siteSettings?: SiteSettings | null;
 }
 
-export default function Home({ setCurrentPage, setSelectedProjectId }: HomeProps) {
+export default function Home({
+  setCurrentPage,
+  setSelectedProjectId,
+  siteSettings,
+}: HomeProps) {
   const [projects, setProjects] = useState<Project[]>(projectsData);
   const [loadingProjects, setLoadingProjects] = useState(true);
 
@@ -52,8 +57,9 @@ export default function Home({ setCurrentPage, setSelectedProjectId }: HomeProps
         loading={loadingProjects}
         setCurrentPage={setCurrentPage}
         setSelectedProjectId={setSelectedProjectId}
+        siteSettings={siteSettings}
       />
-      <About />
+      <About siteSettings={siteSettings} />
       <SelectedWork
         projects={projects}
         loading={loadingProjects}
@@ -65,7 +71,7 @@ export default function Home({ setCurrentPage, setSelectedProjectId }: HomeProps
       <Process setCurrentPage={setCurrentPage} />
       <Stack />
       <FAQ />
-      <Contact />
+      <Contact siteSettings={siteSettings} />
     </main>
   );
 }

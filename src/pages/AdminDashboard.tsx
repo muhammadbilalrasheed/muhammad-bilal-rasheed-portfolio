@@ -12,7 +12,6 @@ import {
   Edit2,
   Inbox,
   HelpCircle,
-  Sliders,
   Users,
 } from 'lucide-react';
 import { AdminTab } from '../components/admin/AdminSidebar';
@@ -72,29 +71,29 @@ export default function AdminDashboard({
     );
   });
 
-  // Render placeholder for sub-pages scheduled in Phase 2 Steps 11-13
+  // Render placeholder for sub-pages scheduled in Phase 2 Steps 12-13
   if (
     currentTab !== 'dashboard' &&
     currentTab !== 'projects' &&
     currentTab !== 'quick-projects' &&
     currentTab !== 'testimonials' &&
     currentTab !== 'services' &&
-    currentTab !== 'faq'
+    currentTab !== 'faq' &&
+    currentTab !== 'site-settings'
   ) {
     const tabDetails: Record<
       Exclude<
         AdminTab,
-        'dashboard' | 'projects' | 'quick-projects' | 'testimonials' | 'services' | 'faq'
+        | 'dashboard'
+        | 'projects'
+        | 'quick-projects'
+        | 'testimonials'
+        | 'services'
+        | 'faq'
+        | 'site-settings'
       >,
       { title: string; phase: string; icon: React.ElementType; description: string }
     > = {
-      'site-settings': {
-        title: 'Site Settings & Bio',
-        phase: 'Phase 2 Step 11',
-        icon: Sliders,
-        description:
-          'Manage hero copy, Upwork availability, stats, contact details, and social links.',
-      },
       users: {
         title: 'User Management & Roles',
         phase: 'Phase 2 Step 12',
