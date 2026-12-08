@@ -143,7 +143,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">Services Provided</span>
           <div className="flex flex-wrap gap-1">
-            {currentProject.servicesProvided.map(s => (
+            {(currentProject.servicesProvided || []).map(s => (
               <span key={s} className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-semibold">{s}</span>
             ))}
           </div>
@@ -175,7 +175,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
               <span>Had to Flex</span>
             </h4>
             <ul className="space-y-3">
-              {currentProject.challengeFlex.map((item, i) => (
+              {(currentProject.challengeFlex || []).map((item, i) => (
                 <li key={i} className="text-sm font-medium text-slate-700 flex items-start gap-2">
                   <span className="text-black font-bold">✓</span>
                   <span>{item}</span>
@@ -190,7 +190,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
               <span>Had to Stay</span>
             </h4>
             <ul className="space-y-3">
-              {currentProject.challengeStay.map((item, i) => (
+              {(currentProject.challengeStay || []).map((item, i) => (
                 <li key={i} className="text-sm font-medium text-slate-700 flex items-start gap-2">
                   <span className="text-emerald-500 font-bold">✓</span>
                   <span>{item}</span>
@@ -207,7 +207,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
         
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">What I Delivered:</h4>
         <ul className="space-y-3 mb-8">
-          {currentProject.deliverables.map((d, i) => (
+          {(currentProject.deliverables || []).map((d, i) => (
             <li key={i} className="flex items-start gap-3 text-sm font-semibold text-slate-800">
               <Check className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
               <span>{d}</span>
@@ -217,7 +217,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
 
         <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Tools & Frameworks Used:</h4>
         <div className="flex flex-wrap gap-2">
-          {currentProject.toolsRow.map((t, i) => (
+          {(currentProject.toolsRow || []).map((t, i) => (
             <span key={i} className="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-900 text-xs font-bold">
               {t}
             </span>
@@ -233,7 +233,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
           <div className="bg-slate-900 text-white p-6 rounded-2xl">
             <h4 className="font-bold text-[#C8F542] mb-4 uppercase text-xs tracking-widest">User Action (User Does)</h4>
             <div className="space-y-4">
-              {currentProject.userFlow.map((step, idx) => (
+              {(currentProject.userFlow || []).map((step, idx) => (
                 <div key={idx} className="p-3 bg-white/10 rounded-xl text-xs font-medium">
                   <span className="text-[#C8F542] font-bold block mb-1">Step 0{idx + 1}</span>
                   <span>{step.user}</span>
@@ -245,7 +245,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
           <div className="bg-slate-100 text-slate-900 p-6 rounded-2xl border border-slate-200">
             <h4 className="font-bold text-black mb-4 uppercase text-xs tracking-widest">System Response (Product Does)</h4>
             <div className="space-y-4">
-              {currentProject.userFlow.map((step, idx) => (
+              {(currentProject.userFlow || []).map((step, idx) => (
                 <div key={idx} className="p-3 bg-white rounded-xl text-xs font-medium border border-slate-200 shadow-xs">
                   <span className="text-black font-bold block mb-1">Response 0{idx + 1}</span>
                   <span className="block mb-1">{step.system}</span>
@@ -263,7 +263,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
 
       <div className="space-y-8 mb-16">
         <h3 className="text-2xl font-black text-slate-950">Detailed Chapters & Architecture</h3>
-        {currentProject.chapters.map((ch, idx) => (
+        {(currentProject.chapters || []).map((ch, idx) => (
           <div key={idx} className="bg-white p-8 rounded-3xl border border-slate-200 shadow-md">
             <span className="text-xs font-bold text-black uppercase tracking-wider block mb-1">Chapter 0{idx + 1}</span>
             <h4 className="text-xl font-bold text-slate-900 mb-2">{ch.title}</h4>
@@ -275,7 +275,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
       <div className="bg-black text-white p-10 rounded-3xl shadow-2xl mb-16 text-center">
         <span className="text-xs font-bold uppercase tracking-widest text-[#C8F542] block mb-4">Measured Impact & ROI</span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-          {currentProject.results.map((res, i) => (
+          {(currentProject.results || []).map((res, i) => (
             <div key={i}>
               <div className="text-4xl sm:text-5xl font-black text-[#C8F542] mb-1">{res.stat}</div>
               <div className="text-xs font-semibold text-slate-400">{res.label}</div>
