@@ -6,6 +6,7 @@ import AdminProjects from './AdminProjects';
 import AdminQuickProjects from './AdminQuickProjects';
 import AdminTestimonials from './AdminTestimonials';
 import AdminServices from './AdminServices';
+import AdminFaqs from './AdminFaqs';
 import AdminLogin from './AdminLogin';
 import { AdminTab } from '../components/admin/AdminSidebar';
 import { fetchAdminDashboardData } from '../lib/admin';
@@ -13,7 +14,7 @@ import { fetchAdminDashboardData } from '../lib/admin';
 interface AdminPortalProps {
   onNavigateHome: () => void;
   onRouteChange?: (newRoute: 'admin' | 'admin-login') => void;
-  initialMode?: 'login' | 'dashboard' | 'projects' | 'quick-projects' | 'testimonials' | 'services';
+  initialMode?: 'login' | 'dashboard' | 'projects' | 'quick-projects' | 'testimonials' | 'services' | 'faq';
 }
 
 const tabTitles: Record<AdminTab, string> = {
@@ -37,6 +38,9 @@ export default function AdminPortal({
   const [currentTab, setCurrentTab] = useState<AdminTab>(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase();
+      if (path.includes('/admin/faqs') || path.includes('/admin/faq')) {
+        return 'faq';
+      }
       if (path.includes('/admin/services')) {
         return 'services';
       }
@@ -50,6 +54,7 @@ export default function AdminPortal({
         return 'projects';
       }
     }
+    if (initialMode === 'faq') return 'faq';
     if (initialMode === 'services') return 'services';
     if (initialMode === 'testimonials') return 'testimonials';
     if (initialMode === 'quick-projects') return 'quick-projects';
@@ -63,7 +68,9 @@ export default function AdminPortal({
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname.toLowerCase();
-      if (path.includes('/admin/services')) {
+      if (path.includes('/admin/faqs') || path.includes('/admin/faq')) {
+        setCurrentTab('faq');
+      } else if (path.includes('/admin/services')) {
         setCurrentTab('services');
       } else if (path.includes('/admin/testimonials')) {
         setCurrentTab('testimonials');
@@ -113,7 +120,11 @@ export default function AdminPortal({
   // Sync tab with URL history
   const handleSelectTab = (tab: AdminTab) => {
     setCurrentTab(tab);
-    if (tab === 'services') {
+    if (tab === 'faq') {
+      if (!window.location.pathname.toLowerCase().includes('/admin/faqs')) {
+        window.history.pushState(null, '', '/admin/faqs');
+      }
+    } else if (tab === 'services') {
       if (!window.location.pathname.toLowerCase().includes('/admin/services')) {
         window.history.pushState(null, '', '/admin/services');
       }
@@ -204,6 +215,8 @@ export default function AdminPortal({
         <AdminTestimonials onViewLiveSite={onNavigateHome} />
       ) : currentTab === 'services' ? (
         <AdminServices onViewLiveSite={onNavigateHome} />
+      ) : currentTab === 'faq' ? (
+        <AdminFaqs onViewLiveSite={onNavigateHome} />
       ) : (
         <AdminDashboard
           currentTab={currentTab}

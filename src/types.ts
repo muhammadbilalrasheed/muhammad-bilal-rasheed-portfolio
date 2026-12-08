@@ -144,7 +144,10 @@ export interface Faq {
   a: string;
   question?: string;
   answer?: string;
+  status?: 'published' | 'draft';
   order?: number;
+  createdAt?: string | number | Date;
+  updatedAt?: string | number | Date;
 }
 
 export interface SiteSocialLink {

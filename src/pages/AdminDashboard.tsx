@@ -72,24 +72,22 @@ export default function AdminDashboard({
     );
   });
 
-  // Render placeholder for sub-pages scheduled in Phase 2 Steps 10-13
+  // Render placeholder for sub-pages scheduled in Phase 2 Steps 11-13
   if (
     currentTab !== 'dashboard' &&
     currentTab !== 'projects' &&
     currentTab !== 'quick-projects' &&
     currentTab !== 'testimonials' &&
-    currentTab !== 'services'
+    currentTab !== 'services' &&
+    currentTab !== 'faq'
   ) {
     const tabDetails: Record<
-      Exclude<AdminTab, 'dashboard' | 'projects' | 'quick-projects' | 'testimonials' | 'services'>,
+      Exclude<
+        AdminTab,
+        'dashboard' | 'projects' | 'quick-projects' | 'testimonials' | 'services' | 'faq'
+      >,
       { title: string; phase: string; icon: React.ElementType; description: string }
     > = {
-      faq: {
-        title: 'Frequently Asked Questions',
-        phase: 'Phase 2 Step 10',
-        icon: HelpCircle,
-        description: 'Update client FAQ questions, answers, and accordions.',
-      },
       'site-settings': {
         title: 'Site Settings & Bio',
         phase: 'Phase 2 Step 11',

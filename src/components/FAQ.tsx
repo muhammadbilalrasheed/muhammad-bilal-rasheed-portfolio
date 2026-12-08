@@ -17,7 +17,7 @@ export default function FAQ() {
       .then((items) => {
         if (!isMounted) return;
         if (items && items.length > 0) {
-          setFaqs(items);
+          setFaqs(items.filter((f) => (f.status || 'published') !== 'draft'));
         } else {
           setFaqs(faqsData);
         }
@@ -101,7 +101,7 @@ export default function FAQ() {
               const answer = faq.a || faq.answer;
               return (
                 <div
-                  key={idx}
+                  key={faq.id || idx}
                   className="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden transition-all"
                 >
                   <button
@@ -109,7 +109,9 @@ export default function FAQ() {
                     className="w-full p-6 text-left flex items-center justify-between gap-4 font-bold text-slate-900 hover:text-black transition-colors"
                   >
                     <span className="text-base sm:text-lg flex items-center gap-3">
-                      <span className="text-xs font-black text-black">0{idx + 1}</span>
+                      <span className="text-xs font-black text-black">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
                       <span>{question}</span>
                     </span>
                     <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center shrink-0">

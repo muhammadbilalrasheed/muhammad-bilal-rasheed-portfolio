@@ -434,3 +434,96 @@ export async function getServiceById(serviceId: string): Promise<Service | null>
     return null;
   }
 }
+
+/**
+ * Create a new FAQ document in Firestore database 'default'.
+ */
+export async function createFaq(
+  faqData: Omit<Faq, 'id'>,
+  customId?: string
+): Promise<string> {
+  const qText = (faqData.q || faqData.question || '').trim();
+  const aText = (faqData.a || faqData.answer || '').trim();
+
+  const cleanData: Record<string, unknown> = {
+    ...faqData,
+    q: qText,
+    question: qText,
+    a: aText,
+    answer: aText,
+    status: faqData.status || 'published',
+    order: faqData.order ?? 99,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  const targetSlug = qText
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '')
+    .slice(0, 48);
+
+  const docId =
+    (customId && customId.trim()) ||
+    (targetSlug ? `faq-${targetSlug}` : `faq-${Date.now()}`);
+  const docRef = doc(db, 'faqs', docId);
+  await setDoc(docRef, cleanData);
+  return docId;
+}
+
+/**
+ * Update an existing FAQ document in Firestore database 'default'.
+ */
+export async function updateFaq(
+  faqId: string,
+  faqData: Partial<Faq>
+): Promise<void> {
+  const docRef = doc(db, 'faqs', faqId);
+  const qText = faqData.q ?? faqData.question;
+  const aText = faqData.a ?? faqData.answer;
+
+  const cleanData: Record<string, unknown> = {
+    ...faqData,
+    ...(qText !== undefined ? { q: qText, question: qText } : {}),
+    ...(aText !== undefined ? { a: aText, answer: aText } : {}),
+    updatedAt: new Date().toISOString(),
+  };
+
+  delete cleanData.id;
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  await setDoc(docRef, cleanData, { merge: true });
+}
+
+/**
+ * Delete an FAQ document from Firestore database 'default'.
+ */
+export async function deleteFaq(faqId: string): Promise<void> {
+  const docRef = doc(db, 'faqs', faqId);
+  await deleteDoc(docRef);
+}
+
+/**
+ * Get a single FAQ by ID from Firestore database 'default'.
+ */
+export async function getFaqById(faqId: string): Promise<Faq | null> {
+  try {
+    const docRef = doc(db, 'faqs', faqId);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return null;
+    return { id: snap.id, ...(snap.data() as Omit<Faq, 'id'>) };
+  } catch (err) {
+    console.error('Error fetching faq by id:', err);
+    return null;
+  }
+}
