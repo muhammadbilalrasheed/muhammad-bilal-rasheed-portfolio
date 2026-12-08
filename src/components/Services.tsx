@@ -17,7 +17,7 @@ export default function Services() {
       .then((items) => {
         if (!isMounted) return;
         if (items && items.length > 0) {
-          setServices(items);
+          setServices(items.filter((s) => (s.status || 'published') !== 'draft'));
         } else {
           setServices(servicesTabs);
         }
@@ -62,7 +62,8 @@ export default function Services() {
     return () => observer.disconnect();
   }, []);
 
-  const currentService = services[activeServiceTab] || services[0] || servicesTabs[0];
+  const safeActiveIndex = activeServiceTab < services.length ? activeServiceTab : 0;
+  const currentService = services[safeActiveIndex] || services[0] || servicesTabs[0];
 
   return (
     <section ref={sectionRef} id="services" className="py-24 bg-white border-b border-slate-200/60">
@@ -104,19 +105,21 @@ export default function Services() {
             <div className="lg:col-span-5 flex flex-col gap-3">
               {services.map((tab, idx) => (
                 <button
-                  key={tab.title}
+                  key={tab.id || `${tab.title}-${idx}`}
                   onClick={() => setActiveServiceTab(idx)}
                   className={`p-5 rounded-2xl text-left transition-all flex items-center justify-between border ${
-                    activeServiceTab === idx
+                    safeActiveIndex === idx
                       ? 'bg-black text-white border-black shadow-xl translate-x-2'
                       : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
                   <div>
-                    <span className="text-xs font-bold opacity-60 block mb-1">0{idx + 1} Pillar</span>
+                    <span className="text-xs font-bold opacity-60 block mb-1">
+                      {String(idx + 1).padStart(2, '0')} Pillar
+                    </span>
                     <h4 className="text-lg font-bold">{tab.title}</h4>
                   </div>
-                  <ArrowRight className={`w-5 h-5 ${activeServiceTab === idx ? 'text-[#C8F542]' : 'text-slate-400'}`} />
+                  <ArrowRight className={`w-5 h-5 ${safeActiveIndex === idx ? 'text-[#C8F542]' : 'text-slate-400'}`} />
                 </button>
               ))}
             </div>
@@ -140,7 +143,7 @@ export default function Services() {
               </div>
 
               <a
-                href="#contact"
+                href={currentService.link || '#contact'}
                 className="inline-flex items-center gap-3 px-6 py-3.5 rounded-xl bg-black text-white font-bold text-sm hover:bg-slate-900 transition-all shadow-md"
               >
                 <span>Explore This Service</span>

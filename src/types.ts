@@ -129,7 +129,13 @@ export interface Service {
   description?: string;
   whatYouGet: string[];
   icon?: string;
+  price?: string;
+  link?: string;
+  status?: 'published' | 'draft';
+  featured?: boolean;
   order?: number;
+  createdAt?: string | number | Date;
+  updatedAt?: string | number | Date;
 }
 
 export interface Faq {

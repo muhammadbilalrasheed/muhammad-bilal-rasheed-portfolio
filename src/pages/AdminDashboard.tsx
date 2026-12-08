@@ -72,23 +72,18 @@ export default function AdminDashboard({
     );
   });
 
-  // Render placeholder for sub-pages scheduled in Phase 2 Steps 9-13
+  // Render placeholder for sub-pages scheduled in Phase 2 Steps 10-13
   if (
     currentTab !== 'dashboard' &&
     currentTab !== 'projects' &&
     currentTab !== 'quick-projects' &&
-    currentTab !== 'testimonials'
+    currentTab !== 'testimonials' &&
+    currentTab !== 'services'
   ) {
     const tabDetails: Record<
-      Exclude<AdminTab, 'dashboard' | 'projects' | 'quick-projects' | 'testimonials'>,
+      Exclude<AdminTab, 'dashboard' | 'projects' | 'quick-projects' | 'testimonials' | 'services'>,
       { title: string; phase: string; icon: React.ElementType; description: string }
     > = {
-      services: {
-        title: 'Services & Offerings',
-        phase: 'Phase 2 Step 9',
-        icon: Layers,
-        description: 'Configure offered services, deliverables, and package details.',
-      },
       faq: {
         title: 'Frequently Asked Questions',
         phase: 'Phase 2 Step 10',
@@ -336,8 +331,12 @@ export default function AdminDashboard({
           </div>
 
           {/* Card 5: Services (6) */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between min-h-[148px]">
-            <div className="flex items-start justify-between">
+          <button
+            type="button"
+            onClick={() => onSelectTab('services')}
+            className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-black/20 transition-all text-left flex flex-col justify-between min-h-[148px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C8F542]"
+          >
+            <div className="flex items-start justify-between w-full">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                   Services
@@ -352,9 +351,9 @@ export default function AdminDashboard({
             </div>
             <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
               <span className="w-2 h-2 rounded-full bg-black" />
-              <span className="text-black font-semibold">6 Packages</span> &bull; Active
+              <span className="text-black font-semibold">{data?.stats.services ?? 6} Packages</span> &bull; Active
             </div>
-          </div>
+          </button>
         </div>
       )}
 

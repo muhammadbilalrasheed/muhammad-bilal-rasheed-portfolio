@@ -353,3 +353,84 @@ export async function getTestimonialById(testimonialId: string): Promise<Testimo
   }
 }
 
+/**
+ * Create a new service document in Firestore database 'default'.
+ */
+export async function createService(
+  serviceData: Omit<Service, 'id'>,
+  customId?: string
+): Promise<string> {
+  const cleanData: Record<string, unknown> = {
+    ...serviceData,
+    desc: serviceData.desc || serviceData.description || '',
+    description: serviceData.description || serviceData.desc || '',
+    whatYouGet: serviceData.whatYouGet || [],
+    status: serviceData.status || 'published',
+    order: serviceData.order ?? 99,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  const targetSlug = (serviceData.title || 'service')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+
+  const docId = (customId && customId.trim()) || targetSlug || `service-${Date.now()}`;
+  const docRef = doc(db, 'services', docId);
+  await setDoc(docRef, cleanData);
+  return docId;
+}
+
+/**
+ * Update an existing service document in Firestore database 'default'.
+ */
+export async function updateService(
+  serviceId: string,
+  serviceData: Partial<Service>
+): Promise<void> {
+  const docRef = doc(db, 'services', serviceId);
+  const cleanData: Record<string, unknown> = {
+    ...serviceData,
+    updatedAt: new Date().toISOString(),
+  };
+
+  delete cleanData.id;
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  await setDoc(docRef, cleanData, { merge: true });
+}
+
+/**
+ * Delete a service document from Firestore database 'default'.
+ */
+export async function deleteService(serviceId: string): Promise<void> {
+  const docRef = doc(db, 'services', serviceId);
+  await deleteDoc(docRef);
+}
+
+/**
+ * Get a single service by ID from Firestore database 'default'.
+ */
+export async function getServiceById(serviceId: string): Promise<Service | null> {
+  try {
+    const docRef = doc(db, 'services', serviceId);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return null;
+    return { id: snap.id, ...(snap.data() as Omit<Service, 'id'>) };
+  } catch (err) {
+    console.error('Error fetching service by id:', err);
+    return null;
+  }
+}
