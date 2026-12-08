@@ -34,6 +34,6 @@ if (getApps().length === 0) {
 }
 
 export const adminAuth: Auth = getAuth(adminApp);
-export const adminDb: Firestore = getFirestore(adminApp);
+export const adminDb: Firestore = getFirestore(adminApp, 'default');
 export { adminApp };
 export default adminApp;
