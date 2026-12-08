@@ -16,6 +16,8 @@ import {
   Service,
   Faq,
   SiteSettings,
+  AppUser,
+  UserRole,
 } from '../types';
 
 /**
@@ -548,4 +550,111 @@ export async function updateSiteSettings(
   });
 
   await setDoc(docRef, cleanData, { merge: true });
+}
+
+const PROTECTED_MAIN_ADMIN_EMAIL = 'micleofficials@gmail.com';
+
+/**
+ * Fetch all user documents from Firestore database 'default'.
+ */
+export async function getUsers(): Promise<AppUser[]> {
+  const snapshot = await getDocs(collection(db, 'users'));
+  const items: AppUser[] = snapshot.docs.map((d) => {
+    const data = d.data() as Partial<AppUser>;
+    return {
+      id: d.id,
+      uid: data.uid || d.id,
+      name: data.name || data.email || 'Team User',
+      email: data.email || '',
+      role: (data.role as UserRole) || 'viewer',
+      blocked: Boolean(data.blocked || data.status === 'blocked'),
+      status: data.status || (data.blocked ? 'blocked' : 'active'),
+      photoURL: data.photoURL,
+      createdAt: data.createdAt,
+      lastLoginAt: data.lastLoginAt,
+      updatedAt: data.updatedAt,
+    };
+  });
+
+  return items.sort((a, b) => {
+    const aMain = (a.email || '').toLowerCase() === PROTECTED_MAIN_ADMIN_EMAIL ? 0 : 1;
+    const bMain = (b.email || '').toLowerCase() === PROTECTED_MAIN_ADMIN_EMAIL ? 0 : 1;
+    if (aMain !== bMain) return aMain - bMain;
+    return (a.name || a.email).localeCompare(b.name || b.email);
+  });
+}
+
+/**
+ * Update a user's role in Firestore 'users' collection (protects main admin).
+ */
+export async function updateUserRole(
+  userId: string,
+  role: UserRole,
+  targetEmail?: string
+): Promise<void> {
+  const normalizedTarget = (targetEmail || '').toLowerCase().trim();
+  if (normalizedTarget === PROTECTED_MAIN_ADMIN_EMAIL) {
+    throw new Error('The main admin account (Micleofficials@gmail.com) cannot be modified or demoted.');
+  }
+
+  const docRef = doc(db, 'users', userId);
+  const existing = await getDoc(docRef);
+  const resolvedEmail = (
+    normalizedTarget ||
+    (existing.exists() ? (existing.data() as Partial<AppUser>).email : '') ||
+    ''
+  )
+    .toLowerCase()
+    .trim();
+
+  if (resolvedEmail === PROTECTED_MAIN_ADMIN_EMAIL) {
+    throw new Error('The main admin account (Micleofficials@gmail.com) cannot be modified or demoted.');
+  }
+
+  await setDoc(
+    docRef,
+    {
+      role,
+      updatedAt: new Date().toISOString(),
+    },
+    { merge: true }
+  );
+}
+
+/**
+ * Block or unblock a user in Firestore 'users' collection (protects main admin).
+ */
+export async function setUserBlocked(
+  userId: string,
+  blocked: boolean,
+  targetEmail?: string
+): Promise<void> {
+  const normalizedTarget = (targetEmail || '').toLowerCase().trim();
+  if (normalizedTarget === PROTECTED_MAIN_ADMIN_EMAIL) {
+    throw new Error('The main admin account (Micleofficials@gmail.com) cannot be blocked.');
+  }
+
+  const docRef = doc(db, 'users', userId);
+  const existing = await getDoc(docRef);
+  const resolvedEmail = (
+    normalizedTarget ||
+    (existing.exists() ? (existing.data() as Partial<AppUser>).email : '') ||
+    ''
+  )
+    .toLowerCase()
+    .trim();
+
+  if (resolvedEmail === PROTECTED_MAIN_ADMIN_EMAIL) {
+    throw new Error('The main admin account (Micleofficials@gmail.com) cannot be blocked.');
+  }
+
+  await setDoc(
+    docRef,
+    {
+      blocked,
+      status: blocked ? 'blocked' : 'active',
+      updatedAt: new Date().toISOString(),
+    },
+    { merge: true }
+  );
 }

@@ -8,7 +8,9 @@ import AdminTestimonials from './AdminTestimonials';
 import AdminServices from './AdminServices';
 import AdminFaqs from './AdminFaqs';
 import AdminSettings from './AdminSettings';
+import AdminUsers from './AdminUsers';
 import AdminLogin from './AdminLogin';
+import Toast, { ToastMessage } from '../components/admin/Toast';
 import { AdminTab } from '../components/admin/AdminSidebar';
 import { fetchAdminDashboardData } from '../lib/admin';
 
@@ -24,7 +26,8 @@ interface AdminPortalProps {
     | 'testimonials'
     | 'services'
     | 'faq'
-    | 'settings';
+    | 'settings'
+    | 'users';
 }
 
 const tabTitles: Record<AdminTab, string> = {
@@ -49,6 +52,9 @@ export default function AdminPortal({
   const [currentTab, setCurrentTab] = useState<AdminTab>(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase();
+      if (path.includes('/admin/users')) {
+        return 'users';
+      }
       if (path.includes('/admin/settings') || path.includes('/admin/site-settings')) {
         return 'site-settings';
       }
@@ -68,6 +74,7 @@ export default function AdminPortal({
         return 'projects';
       }
     }
+    if (initialMode === 'users') return 'users';
     if (initialMode === 'settings') return 'site-settings';
     if (initialMode === 'faq') return 'faq';
     if (initialMode === 'services') return 'services';
@@ -78,12 +85,15 @@ export default function AdminPortal({
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
+  const [portalToast, setPortalToast] = useState<ToastMessage | null>(null);
 
   // Sync currentTab with browser back/forward on admin routes
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname.toLowerCase();
-      if (path.includes('/admin/settings') || path.includes('/admin/site-settings')) {
+      if (path.includes('/admin/users')) {
+        setCurrentTab('users');
+      } else if (path.includes('/admin/settings') || path.includes('/admin/site-settings')) {
         setCurrentTab('site-settings');
       } else if (path.includes('/admin/faqs') || path.includes('/admin/faq')) {
         setCurrentTab('faq');
@@ -137,7 +147,11 @@ export default function AdminPortal({
   // Sync tab with URL history
   const handleSelectTab = (tab: AdminTab) => {
     setCurrentTab(tab);
-    if (tab === 'site-settings') {
+    if (tab === 'users') {
+      if (!window.location.pathname.toLowerCase().includes('/admin/users')) {
+        window.history.pushState(null, '', '/admin/users');
+      }
+    } else if (tab === 'site-settings') {
       if (!window.location.pathname.toLowerCase().includes('/admin/settings')) {
         window.history.pushState(null, '', '/admin/settings');
       }
@@ -243,6 +257,14 @@ export default function AdminPortal({
           onViewLiveSite={onNavigateHome}
           onSettingsSaved={onSettingsSaved}
         />
+      ) : currentTab === 'users' ? (
+        <AdminUsers
+          onViewLiveSite={onNavigateHome}
+          onUnauthorizedRedirect={(msg) => {
+            setPortalToast({ type: 'error', message: msg });
+            handleSelectTab('dashboard');
+          }}
+        />
       ) : (
         <AdminDashboard
           currentTab={currentTab}
@@ -255,6 +277,7 @@ export default function AdminPortal({
           searchQuery={searchQuery}
         />
       )}
+      <Toast toast={portalToast} onClose={() => setPortalToast(null)} />
     </AdminLayout>
   );
 }

@@ -12,7 +12,6 @@ import {
   Edit2,
   Inbox,
   HelpCircle,
-  Users,
 } from 'lucide-react';
 import { AdminTab } from '../components/admin/AdminSidebar';
 import { AdminDashboardData, fetchAdminDashboardData } from '../lib/admin';
@@ -71,7 +70,7 @@ export default function AdminDashboard({
     );
   });
 
-  // Render placeholder for sub-pages scheduled in Phase 2 Steps 12-13
+  // Render placeholder for sub-pages scheduled in Phase 2 Step 13
   if (
     currentTab !== 'dashboard' &&
     currentTab !== 'projects' &&
@@ -79,7 +78,8 @@ export default function AdminDashboard({
     currentTab !== 'testimonials' &&
     currentTab !== 'services' &&
     currentTab !== 'faq' &&
-    currentTab !== 'site-settings'
+    currentTab !== 'site-settings' &&
+    currentTab !== 'users'
   ) {
     const tabDetails: Record<
       Exclude<
@@ -91,15 +91,10 @@ export default function AdminDashboard({
         | 'services'
         | 'faq'
         | 'site-settings'
+        | 'users'
       >,
       { title: string; phase: string; icon: React.ElementType; description: string }
     > = {
-      users: {
-        title: 'User Management & Roles',
-        phase: 'Phase 2 Step 12',
-        icon: Users,
-        description: 'Configure admin permissions, editors, and security access controls.',
-      },
       messages: {
         title: 'Inquiries & Messages',
         phase: 'Phase 2 Step 13',

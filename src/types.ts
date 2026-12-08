@@ -193,11 +193,15 @@ export interface ContactMessage {
 export type UserRole = 'admin' | 'editor' | 'viewer';
 
 export interface AppUser {
+  id?: string;
   uid: string;
   name: string;
   email: string;
   role: UserRole;
+  blocked?: boolean;
+  status?: 'active' | 'blocked';
   photoURL?: string;
   createdAt?: string | number | Date;
   lastLoginAt?: string | number | Date;
+  updatedAt?: string | number | Date;
 }
