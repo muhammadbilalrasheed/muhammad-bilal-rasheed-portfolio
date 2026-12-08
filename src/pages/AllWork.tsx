@@ -122,6 +122,7 @@ export default function AllWork({ setCurrentPage, setSelectedProjectId }: AllWor
               <div className={`relative ${workLayout === 'list' ? 'w-48 h-32 shrink-0' : 'h-56 w-full mb-6'} rounded-2xl bg-slate-900 p-4 flex flex-col justify-between overflow-hidden`}>
                 <img
                   src={
+                    project.image ||
                     PROJECT_UI_IMAGES[project.id] ||
                     'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop&q=80'
                   }

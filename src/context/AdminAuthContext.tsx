@@ -27,6 +27,32 @@ const AdminAuthContext = createContext<AdminAuthContextType | undefined>(undefin
 // Primary designated admin email
 const PRIMARY_ADMIN_EMAIL = 'micleofficials@gmail.com';
 
+function mapFirebaseAuthError(err: unknown): string {
+  const firebaseError = err as { code?: string; message?: string };
+  const code = firebaseError?.code || '';
+
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Invalid email or password. Please verify your credentials.';
+    case 'auth/too-many-requests':
+      return 'Too many failed login attempts. Please wait a few minutes before trying again.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled.';
+    case 'auth/network-request-failed':
+      return 'Network error while contacting Firebase Authentication. Please check your connection.';
+    case 'auth/operation-not-allowed':
+      return 'Email/Password sign-in is not enabled in Firebase Authentication.';
+    default:
+      return firebaseError?.message
+        ? `${code ? `(${code}) ` : ''}${firebaseError.message}`
+        : 'Sign-in failed. Please try again.';
+  }
+}
+
 export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [appUser, setAppUser] = useState<AppUser | null>(null);
@@ -50,10 +76,28 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         }
       }
     } catch (err) {
-      console.warn('Could not verify user role from Firestore:', err);
+      console.warn('[AdminAuth] Could not verify user role from Firestore:', err);
     }
 
     return false;
+  };
+
+  const resolveAppUser = async (firebaseUser: User): Promise<AppUser> => {
+    try {
+      const userDocRef = doc(db, 'users', firebaseUser.uid);
+      const userSnapshot = await getDoc(userDocRef);
+      if (userSnapshot.exists()) {
+        return { uid: firebaseUser.uid, ...(userSnapshot.data() as Omit<AppUser, 'uid'>) };
+      }
+    } catch {
+      // Fallback to basic profile if Firestore users doc does not exist
+    }
+    return {
+      uid: firebaseUser.uid,
+      name: firebaseUser.displayName || 'Micke',
+      email: firebaseUser.email || PRIMARY_ADMIN_EMAIL,
+      role: 'admin',
+    };
   };
 
   useEffect(() => {
@@ -61,39 +105,20 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (currentUser) {
         const authorized = await checkAdminAuthorization(currentUser);
         if (authorized) {
+          const resolved = await resolveAppUser(currentUser);
           setUser(currentUser);
+          setAppUser(resolved);
           setIsAdmin(true);
           setAuthError(null);
-          // Fetch or prepare appUser info
-          try {
-            const userDocRef = doc(db, 'users', currentUser.uid);
-            const userSnapshot = await getDoc(userDocRef);
-            if (userSnapshot.exists()) {
-              setAppUser({ uid: currentUser.uid, ...(userSnapshot.data() as Omit<AppUser, 'uid'>) });
-            } else {
-              setAppUser({
-                uid: currentUser.uid,
-                name: currentUser.displayName || 'Micke',
-                email: currentUser.email || PRIMARY_ADMIN_EMAIL,
-                role: 'admin',
-              });
-            }
-          } catch {
-            setAppUser({
-              uid: currentUser.uid,
-              name: currentUser.displayName || 'Micke',
-              email: currentUser.email || PRIMARY_ADMIN_EMAIL,
-              role: 'admin',
-            });
-          }
         } else {
           // Non-admin signed in -> reject and force logout
-          console.warn('Unauthorized user attempted admin access:', currentUser.email);
+          const errMessage = 'Access denied: You are not authorized as an administrator.';
+          console.warn('[AdminAuth] Unauthorized user attempted admin access:', currentUser.email);
           await firebaseSignOut(auth);
           setUser(null);
           setAppUser(null);
           setIsAdmin(false);
-          setAuthError('Access denied: You are not authorized as an administrator.');
+          setAuthError(errMessage);
         }
       } else {
         setUser(null);
@@ -108,39 +133,37 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const signIn = async (email: string, pass: string): Promise<{ success: boolean; error?: string }> => {
     setAuthError(null);
-    setLoading(true);
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !pass) {
+      const errMessage = 'Please enter both your email address and password.';
+      setAuthError(errMessage);
+      return { success: false, error: errMessage };
+    }
+
     try {
-      const credential = await signInWithEmailAndPassword(auth, email.trim(), pass);
+      const credential = await signInWithEmailAndPassword(auth, trimmedEmail, pass);
       const authorized = await checkAdminAuthorization(credential.user);
 
       if (!authorized) {
+        const errMessage = 'Access denied: You are not authorized as an administrator.';
+        console.warn('[AdminAuth] Unauthorized user attempted admin sign-in:', credential.user.email);
         await firebaseSignOut(auth);
         setUser(null);
         setAppUser(null);
         setIsAdmin(false);
-        const errMessage = 'Access denied: You are not authorized as an administrator.';
         setAuthError(errMessage);
-        setLoading(false);
         return { success: false, error: errMessage };
       }
 
+      const resolved = await resolveAppUser(credential.user);
       setUser(credential.user);
+      setAppUser(resolved);
       setIsAdmin(true);
-      setLoading(false);
+      setAuthError(null);
       return { success: true };
     } catch (err: unknown) {
-      setLoading(false);
-      let errorMsg = 'Invalid email or password. Please try again.';
-      const firebaseError = err as { code?: string; message?: string };
-      if (firebaseError.code === 'auth/invalid-credential' || firebaseError.code === 'auth/wrong-password' || firebaseError.code === 'auth/user-not-found') {
-        errorMsg = 'Invalid email or password. Please verify your credentials.';
-      } else if (firebaseError.code === 'auth/too-many-requests') {
-        errorMsg = 'Too many failed login attempts. Please wait a few minutes before trying again.';
-      } else if (firebaseError.code === 'auth/invalid-email') {
-        errorMsg = 'Please enter a valid email address.';
-      } else if (firebaseError.message) {
-        errorMsg = firebaseError.message;
-      }
+      console.error('[AdminAuth] Sign-in error:', err);
+      const errorMsg = mapFirebaseAuthError(err);
       setAuthError(errorMsg);
       return { success: false, error: errorMsg };
     }
@@ -150,7 +173,7 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     try {
       await firebaseSignOut(auth);
     } catch (err) {
-      console.error('Error signing out:', err);
+      console.error('[AdminAuth] Error signing out:', err);
     } finally {
       setUser(null);
       setAppUser(null);
@@ -167,6 +190,7 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       await sendPasswordResetEmail(auth, email.trim());
       return { success: true, message: 'Password reset link sent to your email.' };
     } catch (err: unknown) {
+      console.error('[AdminAuth] Password reset error:', err);
       const firebaseError = err as { message?: string };
       return {
         success: false,

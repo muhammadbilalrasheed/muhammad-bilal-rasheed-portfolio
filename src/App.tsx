@@ -88,6 +88,7 @@ export default function App() {
           <AdminPortal
             initialMode={route === 'admin-login' ? 'login' : 'dashboard'}
             onNavigateHome={handleNavigateHomeFromAdmin}
+            onRouteChange={setRoute}
           />
         ) : (
           <>

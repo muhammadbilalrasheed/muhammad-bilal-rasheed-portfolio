@@ -3,6 +3,8 @@ import {
   doc,
   getDocs,
   getDoc,
+  setDoc,
+  deleteDoc,
   query,
   orderBy,
 } from 'firebase/firestore';
@@ -112,3 +114,83 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
     return null;
   }
 }
+
+/**
+ * Create a new project document in Firestore database 'default'.
+ */
+export async function createProject(
+  projectData: Omit<Project, 'id'>,
+  customId?: string
+): Promise<string> {
+  const cleanData: Record<string, unknown> = {
+    ...projectData,
+    status: projectData.status || 'published',
+    order: projectData.order ?? 99,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  const targetSlug = (projectData.slug || projectData.title || 'project')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+
+  const docId = (customId && customId.trim()) || targetSlug || `project-${Date.now()}`;
+  const docRef = doc(db, 'projects', docId);
+  await setDoc(docRef, cleanData);
+  return docId;
+}
+
+/**
+ * Update an existing project document in Firestore database 'default'.
+ */
+export async function updateProject(
+  projectId: string,
+  projectData: Partial<Project>
+): Promise<void> {
+  const docRef = doc(db, 'projects', projectId);
+  const cleanData: Record<string, unknown> = {
+    ...projectData,
+    updatedAt: new Date().toISOString(),
+  };
+
+  delete cleanData.id;
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  await setDoc(docRef, cleanData, { merge: true });
+}
+
+/**
+ * Delete a project document from Firestore database 'default'.
+ */
+export async function deleteProject(projectId: string): Promise<void> {
+  const docRef = doc(db, 'projects', projectId);
+  await deleteDoc(docRef);
+}
+
+/**
+ * Get a single project by ID from Firestore database 'default'.
+ */
+export async function getProjectById(projectId: string): Promise<Project | null> {
+  try {
+    const docRef = doc(db, 'projects', projectId);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return null;
+    return { id: snap.id, ...(snap.data() as Omit<Project, 'id'>) };
+  } catch (err) {
+    console.error('Error fetching project by id:', err);
+    return null;
+  }
+}
+

@@ -16,28 +16,48 @@ export default function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProp
   const [resetMode, setResetMode] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [resetFeedback, setResetFeedback] = useState<{ message: string; success: boolean } | null>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  const displayError = localError || authError;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) return;
+    setLocalError(null);
+    clearError();
+
+    if (!email.trim() || !password) {
+      setLocalError('Please enter both your email address and password.');
+      return;
+    }
 
     setSubmitting(true);
-    const result = await signIn(email, password);
-    setSubmitting(false);
-
-    if (result.success) {
-      onSuccess();
+    try {
+      const result = await signIn(email.trim(), password);
+      if (result.success) {
+        onSuccess();
+      } else {
+        setLocalError(result.error || 'Authentication failed. Please check your credentials.');
+      }
+    } catch (err: unknown) {
+      console.error('[AdminLogin] Unexpected error during sign-in:', err);
+      const msg = (err as { message?: string })?.message || 'Unexpected error during sign-in. Please try again.';
+      setLocalError(msg);
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resetEmail) return;
+    if (!resetEmail.trim()) return;
 
     setSubmitting(true);
-    const res = await resetPassword(resetEmail);
-    setSubmitting(false);
-    setResetFeedback(res);
+    try {
+      const res = await resetPassword(resetEmail.trim());
+      setResetFeedback(res);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -72,7 +92,7 @@ export default function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProp
             {resetMode ? (
               <>Reset <span className="font-italic-serif font-normal text-black text-3xl">Password</span></>
             ) : (
-              <>Admin <span className="font-italic-serif font-normal text-black text-3xl">Portal</span></>
+              <>Admin <span className="font-italic-serif font-normal text-black text-3xl">Login</span></>
             )}
           </h1>
           <p className="text-sm text-slate-600 mt-2 font-medium">
@@ -83,15 +103,21 @@ export default function AdminLogin({ onSuccess, onNavigateHome }: AdminLoginProp
         </div>
 
         {/* Global Error Banner */}
-        {authError && !resetMode && (
-          <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 flex items-start gap-3 text-red-800 text-sm animate-fade-in relative z-10">
+        {displayError && !resetMode && (
+          <div
+            role="alert"
+            className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 flex items-start gap-3 text-red-800 text-sm animate-fade-in relative z-10"
+          >
             <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-red-600" />
             <div className="flex-1">
               <p className="font-bold text-xs uppercase tracking-wide text-red-900">Authentication Error</p>
-              <p className="mt-0.5 text-xs font-medium text-red-700 leading-relaxed">{authError}</p>
+              <p className="mt-0.5 text-xs font-medium text-red-700 leading-relaxed">{displayError}</p>
             </div>
             <button
-              onClick={clearError}
+              onClick={() => {
+                setLocalError(null);
+                clearError();
+              }}
               type="button"
               className="text-red-400 hover:text-red-800 text-base font-bold min-h-[44px] min-w-[32px] flex items-center justify-center"
               aria-label="Dismiss error"

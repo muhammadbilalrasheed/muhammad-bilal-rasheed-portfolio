@@ -99,7 +99,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
           <ArrowRight className="w-4 h-4 text-[#C8F542]" />
         </a>
         <button
-          onClick={() => alert('Downloading full case study PDF summary...')}
+          onClick={() => {}}
           className="px-8 py-4 rounded-2xl bg-white text-slate-900 border border-slate-200 font-bold text-sm hover:bg-slate-100 shadow-sm flex items-center gap-2"
         >
           <span>Read The Story</span>
@@ -110,6 +110,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
       <div className="relative h-96 sm:h-[500px] w-full rounded-3xl bg-slate-900 p-8 mb-16 flex flex-col justify-between overflow-hidden shadow-2xl">
         <img
           src={
+            currentProject.image ||
             PROJECT_UI_IMAGES[currentProject.id] ||
             'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop&q=80'
           }

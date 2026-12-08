@@ -1,14 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 import AdminLayout from '../components/admin/AdminLayout';
 import AdminDashboard from './AdminDashboard';
+import AdminProjects from './AdminProjects';
 import AdminLogin from './AdminLogin';
 import { AdminTab } from '../components/admin/AdminSidebar';
 import { fetchAdminDashboardData } from '../lib/admin';
 
 interface AdminPortalProps {
   onNavigateHome: () => void;
-  initialMode?: 'login' | 'dashboard';
+  onRouteChange?: (newRoute: 'admin' | 'admin-login') => void;
+  initialMode?: 'login' | 'dashboard' | 'projects';
 }
 
 const tabTitles: Record<AdminTab, string> = {
@@ -23,24 +25,98 @@ const tabTitles: Record<AdminTab, string> = {
   messages: 'Messages',
 };
 
-export default function AdminPortal({ onNavigateHome, initialMode }: AdminPortalProps) {
+export default function AdminPortal({
+  onNavigateHome,
+  onRouteChange,
+  initialMode,
+}: AdminPortalProps) {
   const { user, isAdmin, loading } = useAdminAuth();
-  const [currentTab, setCurrentTab] = useState<AdminTab>('dashboard');
+  const [currentTab, setCurrentTab] = useState<AdminTab>(() => {
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname.toLowerCase();
+      if (path.includes('/admin/projects')) {
+        return 'projects';
+      }
+    }
+    return initialMode === 'projects' ? 'projects' : 'dashboard';
+  });
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
+
+  // Sync currentTab with browser back/forward on admin routes
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.toLowerCase();
+      if (path.includes('/admin/projects')) {
+        setCurrentTab('projects');
+      } else if (path === '/admin' || path === '/admin/') {
+        setCurrentTab('dashboard');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Route guard: redirect unauthenticated visitors from /admin* to /admin/login,
+  // and redirect authenticated admins from /admin/login to /admin
+  useEffect(() => {
+    if (loading || typeof window === 'undefined') return;
+    const path = window.location.pathname.toLowerCase();
+
+    if (!user || !isAdmin) {
+      if (!path.startsWith('/admin/login')) {
+        window.history.replaceState(null, '', '/admin/login');
+        onRouteChange?.('admin-login');
+      }
+    } else {
+      if (path.startsWith('/admin/login') || initialMode === 'login') {
+        window.history.replaceState(null, '', '/admin');
+        setCurrentTab('dashboard');
+        onRouteChange?.('admin');
+      }
+    }
+  }, [loading, user, isAdmin, initialMode, onRouteChange]);
+
+  const handleLoginSuccess = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname.toLowerCase();
+      if (path.startsWith('/admin/login') || !path.startsWith('/admin')) {
+        window.history.pushState(null, '', '/admin');
+        setCurrentTab('dashboard');
+      }
+    }
+    onRouteChange?.('admin');
+  }, [onRouteChange]);
+
+  // Sync tab with URL history
+  const handleSelectTab = (tab: AdminTab) => {
+    setCurrentTab(tab);
+    if (tab === 'projects') {
+      if (!window.location.pathname.toLowerCase().includes('/admin/projects')) {
+        window.history.pushState(null, '', '/admin/projects');
+      }
+    } else if (tab === 'dashboard') {
+      if (window.location.pathname.toLowerCase() !== '/admin') {
+        window.history.pushState(null, '', '/admin');
+      }
+    }
+  };
 
   // Fetch unread count for notifications badge
   useEffect(() => {
     if (isAdmin) {
-      fetchAdminDashboardData().then((res) => {
-        setUnreadCount(res.stats.unreadMessages);
-      }).catch(() => {
-        // Non-blocking
-      });
+      fetchAdminDashboardData()
+        .then((res) => {
+          setUnreadCount(res.stats.unreadMessages);
+        })
+        .catch(() => {
+          // Non-blocking
+        });
     }
   }, [isAdmin]);
 
-  // If auth state is still resolving
+  // If initial Firebase Auth session check is still resolving
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F4F4EE] flex flex-col items-center justify-center p-6 selection:bg-[#C8F542] selection:text-black [background-image:radial-gradient(#d1d1c7_1px,transparent_1px)] [background-size:20px_20px]">
@@ -62,37 +138,45 @@ export default function AdminPortal({ onNavigateHome, initialMode }: AdminPortal
     );
   }
 
-  // If user is not authenticated or not authorized as admin -> render AdminLogin
-  if (!user || !isAdmin || initialMode === 'login') {
+  // Protected-route guard: unauthenticated or non-admin users always see AdminLogin
+  if (!user || !isAdmin) {
     return (
       <AdminLogin
-        onSuccess={() => {
-          if (window.location.pathname !== '/admin') {
-            window.history.pushState(null, '', '/admin');
-          }
-        }}
+        onSuccess={handleLoginSuccess}
         onNavigateHome={onNavigateHome}
       />
     );
   }
 
-  // Authenticated Admin Dashboard
+  // Authenticated Admin Shell
   return (
     <AdminLayout
       currentTab={currentTab}
-      onSelectTab={setCurrentTab}
+      onSelectTab={handleSelectTab}
       onViewLiveSite={onNavigateHome}
       pageTitle={tabTitles[currentTab]}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       unreadCount={unreadCount}
     >
-      <AdminDashboard
-        currentTab={currentTab}
-        onSelectTab={setCurrentTab}
-        onViewLiveSite={onNavigateHome}
-        searchQuery={searchQuery}
-      />
+      {currentTab === 'projects' ? (
+        <AdminProjects
+          initialEditingId={editingProjectId}
+          onClearInitialEditingId={() => setEditingProjectId(null)}
+          onViewLiveSite={onNavigateHome}
+        />
+      ) : (
+        <AdminDashboard
+          currentTab={currentTab}
+          onSelectTab={handleSelectTab}
+          onEditProject={(id) => {
+            setEditingProjectId(id);
+            handleSelectTab('projects');
+          }}
+          onViewLiveSite={onNavigateHome}
+          searchQuery={searchQuery}
+        />
+      )}
     </AdminLayout>
   );
 }

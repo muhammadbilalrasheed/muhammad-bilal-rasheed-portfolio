@@ -65,6 +65,7 @@ export interface Project {
   quickType?: boolean;
   featured?: boolean;
   order?: number;
+  status?: 'published' | 'draft';
   createdAt?: string | number | Date;
   updatedAt?: string | number | Date;
 }

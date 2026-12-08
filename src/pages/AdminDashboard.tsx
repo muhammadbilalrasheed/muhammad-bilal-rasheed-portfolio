@@ -22,6 +22,7 @@ import { Project, Testimonial, ContactMessage } from '../types';
 interface AdminDashboardProps {
   currentTab: AdminTab;
   onSelectTab: (tab: AdminTab) => void;
+  onEditProject?: (id: string) => void;
   onViewLiveSite: () => void;
   searchQuery: string;
 }
@@ -29,6 +30,7 @@ interface AdminDashboardProps {
 export default function AdminDashboard({
   currentTab,
   onSelectTab,
+  onEditProject,
   onViewLiveSite,
   searchQuery,
 }: AdminDashboardProps) {
@@ -458,7 +460,13 @@ export default function AdminDashboard({
                       </span>
 
                       <button
-                        onClick={() => onSelectTab('projects')}
+                        onClick={() => {
+                          if (onEditProject && project.id) {
+                            onEditProject(project.id);
+                          } else {
+                            onSelectTab('projects');
+                          }
+                        }}
                         className="p-2 rounded-xl text-slate-600 hover:text-black hover:bg-slate-100 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center text-xs font-bold"
                         title="Edit Project"
                       >

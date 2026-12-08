@@ -47,7 +47,7 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
   const [visibleCards, setVisibleCards] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    const displayed = projects.slice(0, 8);
+    const displayed = projects;
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,9 +109,9 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
           </div>
         </div>
 
-        {/* 8 Case Study Cards */}
+        {/* Case Study Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
-          {projects.slice(0, 8).map((project, idx) => {
+          {projects.map((project, idx) => {
             const isRevealed = Boolean(visibleCards[project.id]);
             return (
               <div
@@ -130,6 +130,7 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
                   <div className="relative h-72 w-full rounded-2xl mb-6 overflow-hidden shadow-inner bg-slate-100">
                     <img
                       src={
+                        project.image ||
                         PROJECT_UI_IMAGES[project.id] ||
                         'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop&q=80'
                       }
