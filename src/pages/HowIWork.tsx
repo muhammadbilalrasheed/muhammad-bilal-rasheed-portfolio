@@ -1,12 +1,35 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Sparkles } from 'lucide-react';
 import { processJourneySteps, servicesTabs } from '../data/projects';
+import { getServices } from '../lib/firestore';
+import { Service } from '../types';
 
 interface HowIWorkProps {
   setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
 }
 
 export default function HowIWork({ setCurrentPage }: HowIWorkProps) {
+  const [services, setServices] = useState<Service[]>(servicesTabs);
+
+  useEffect(() => {
+    let isMounted = true;
+    getServices()
+      .then((items) => {
+        if (!isMounted) return;
+        if (items && items.length > 0) {
+          setServices(items);
+        } else {
+          setServices(servicesTabs);
+        }
+      })
+      .catch((err) => {
+        console.warn('Error fetching services from Firestore in HowIWork, falling back to static:', err);
+        if (isMounted) setServices(servicesTabs);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
   return (
     <main className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="mb-12">
@@ -152,7 +175,7 @@ export default function HowIWork({ setCurrentPage }: HowIWorkProps) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {servicesTabs.slice(0, 6).map((svc, i) => (
+          {services.slice(0, 6).map((svc, i) => (
             <div key={i} className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
               <h4 className="font-bold text-slate-900 mb-1">{svc.title}</h4>
               <p className="text-xs text-slate-600">{svc.subtitle}</p>

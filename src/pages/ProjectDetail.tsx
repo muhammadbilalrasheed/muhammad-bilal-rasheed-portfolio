@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, ExternalLink, Check } from 'lucide-react';
 import { projectsData } from '../data/projects';
+import { getProjects } from '../lib/firestore';
+import { Project } from '../types';
 
 interface ProjectDetailProps {
   selectedProjectId: string;
@@ -20,9 +22,50 @@ const PROJECT_UI_IMAGES: Record<string, string> = {
 };
 
 export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSelectedProjectId }: ProjectDetailProps) {
-  const currentIndex = projectsData.findIndex(p => p.id === selectedProjectId);
+  const [allProjects, setAllProjects] = useState<Project[]>(projectsData);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    getProjects()
+      .then((items) => {
+        if (!isMounted) return;
+        if (items && items.length > 0) {
+          setAllProjects(items);
+        } else {
+          setAllProjects(projectsData);
+        }
+      })
+      .catch((err) => {
+        console.warn('Error fetching projects from Firestore in ProjectDetail, falling back to static:', err);
+        if (isMounted) setAllProjects(projectsData);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <main className="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="animate-pulse">
+          <div className="h-5 w-40 bg-[#E4DFD3] rounded-full mb-8" />
+          <div className="h-10 w-3/4 bg-[#E4DFD3] rounded-2xl mb-4" />
+          <div className="h-6 w-1/2 bg-[#E4DFD3] rounded-full mb-8" />
+          <div className="aspect-[16/10] w-full bg-[#E4DFD3] rounded-[2rem] mb-8" />
+          <div className="h-5 w-full bg-[#E4DFD3] rounded-full mb-3" />
+          <div className="h-5 w-5/6 bg-[#E4DFD3] rounded-full" />
+        </div>
+      </main>
+    );
+  }
+
+  const currentIndex = allProjects.findIndex(p => p.id === selectedProjectId);
   const projectNumber = currentIndex >= 0 ? currentIndex + 1 : 1;
-  const currentProject = projectsData[projectNumber - 1] || projectsData[0];
+  const currentProject = allProjects[projectNumber - 1] || allProjects[0];
 
   return (
     <main className="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -253,7 +296,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
       <div>
         <h3 className="text-2xl font-black text-slate-950 mb-6">More Case Studies</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projectsData.map((p) => (
+          {allProjects.map((p) => (
             <div
               key={p.id}
               onClick={() => setSelectedProjectId(p.id)}

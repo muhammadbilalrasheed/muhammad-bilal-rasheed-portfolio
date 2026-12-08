@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Star } from 'lucide-react';
+import { getSiteSettings } from '../lib/firestore';
 
 interface StatCounts {
   jobSuccess: number;
@@ -20,6 +21,7 @@ const TARGET_COUNTS: StatCounts = {
 export default function About() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [targetCounts, setTargetCounts] = useState<StatCounts>(TARGET_COUNTS);
   const [counts, setCounts] = useState<StatCounts>({
     jobSuccess: 0,
     rating: 0,
@@ -29,13 +31,42 @@ export default function About() {
   });
 
   useEffect(() => {
+    let isMounted = true;
+    getSiteSettings()
+      .then((settings) => {
+        if (!isMounted || !settings?.stats) return;
+        const s = settings.stats;
+        const parsedJobSuccess = typeof s.jobSuccess === 'number' ? s.jobSuccess : parseFloat(String(s.jobSuccess)) || TARGET_COUNTS.jobSuccess;
+        const parsedRating = typeof s.rating === 'number' ? s.rating : parseFloat(String(s.rating)) || TARGET_COUNTS.rating;
+        const parsedReviews = typeof s.reviews === 'number' ? s.reviews : parseInt(String(s.reviews), 10) || TARGET_COUNTS.reviews;
+        const parsedJobs = typeof s.totalJobs === 'number' ? s.totalJobs : parseInt(String(s.totalJobs || s.jobs), 10) || TARGET_COUNTS.jobs;
+        const parsedHours = typeof s.hoursWorked === 'number' ? s.hoursWorked : parseFloat(String(s.hoursWorked || s.hours)) || TARGET_COUNTS.hours;
+
+        setTargetCounts({
+          jobSuccess: parsedJobSuccess,
+          rating: parsedRating,
+          reviews: parsedReviews,
+          jobs: parsedJobs,
+          hours: parsedHours,
+        });
+      })
+      .catch((err) => {
+        console.warn('Error fetching siteSettings stats from Firestore, falling back to static:', err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
       setIsVisible(true);
-      setCounts(TARGET_COUNTS);
+      setCounts(targetCounts);
       return;
     }
 
@@ -64,7 +95,7 @@ export default function About() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
-      setCounts(TARGET_COUNTS);
+      setCounts(targetCounts);
       return;
     }
 
@@ -78,23 +109,23 @@ export default function About() {
       const eased = 1 - Math.pow(1 - progress, 3);
 
       setCounts({
-        jobSuccess: Math.round(TARGET_COUNTS.jobSuccess * eased),
-        rating: Number((TARGET_COUNTS.rating * eased).toFixed(1)),
-        reviews: Math.round(TARGET_COUNTS.reviews * eased),
-        jobs: Math.round(TARGET_COUNTS.jobs * eased),
-        hours: Number((TARGET_COUNTS.hours * eased).toFixed(1)),
+        jobSuccess: Math.round(targetCounts.jobSuccess * eased),
+        rating: Number((targetCounts.rating * eased).toFixed(1)),
+        reviews: Math.round(targetCounts.reviews * eased),
+        jobs: Math.round(targetCounts.jobs * eased),
+        hours: Number((targetCounts.hours * eased).toFixed(1)),
       });
 
       if (progress < 1) {
         rafId = requestAnimationFrame(animate);
       } else {
-        setCounts(TARGET_COUNTS);
+        setCounts(targetCounts);
       }
     };
 
     rafId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(rafId);
-  }, [isVisible]);
+  }, [isVisible, targetCounts]);
 
   return (
     <section

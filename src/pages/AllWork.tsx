@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Grid, List } from 'lucide-react';
 import { projectsData } from '../data/projects';
+import { getProjects } from '../lib/firestore';
+import { Project } from '../types';
 
 interface AllWorkProps {
   setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
@@ -19,12 +21,38 @@ const PROJECT_UI_IMAGES: Record<string, string> = {
 };
 
 export default function AllWork({ setCurrentPage, setSelectedProjectId }: AllWorkProps) {
+  const [projects, setProjects] = useState<Project[]>(projectsData);
+  const [loading, setLoading] = useState(true);
   const [workFilter, setWorkFilter] = useState<string>('All');
   const [workLayout, setWorkLayout] = useState<'grid' | 'list'>('grid');
 
+  useEffect(() => {
+    let isMounted = true;
+    getProjects()
+      .then((items) => {
+        if (!isMounted) return;
+        if (items && items.length > 0) {
+          setProjects(items);
+        } else {
+          setProjects(projectsData);
+        }
+      })
+      .catch((err) => {
+        console.warn('Error fetching projects from Firestore in AllWork, falling back to static:', err);
+        if (isMounted) setProjects(projectsData);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const filteredAllWork = workFilter === 'All' 
-    ? projectsData 
-    : projectsData.filter(p => p.category === workFilter);
+    ? projects 
+    : projects.filter(p => p.category === workFilter);
 
   return (
     <main className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -46,7 +74,7 @@ export default function AllWork({ setCurrentPage, setSelectedProjectId }: AllWor
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-slate-200">
         <div className="flex flex-wrap gap-2">
           {['All', 'Websites', 'Apps', 'Products', 'Ecommerce', 'Branding', 'Dashboards'].map((cat) => {
-            const count = cat === 'All' ? projectsData.length : projectsData.filter(p => p.category === cat).length;
+            const count = cat === 'All' ? projects.length : projects.filter(p => p.category === cat).length;
             return (
               <button
                 key={cat}
@@ -116,7 +144,7 @@ export default function AllWork({ setCurrentPage, setSelectedProjectId }: AllWor
 
             <div className={workLayout === 'list' ? 'flex items-center gap-4' : 'pt-4 border-t border-slate-100 flex items-center justify-between'}>
               <div className="flex flex-wrap gap-1">
-                {project.tags.slice(0, 2).map(t => (
+                {(project.tags || []).slice(0, 2).map(t => (
                   <span key={t} className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">{t}</span>
                 ))}
               </div>

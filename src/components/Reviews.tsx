@@ -9,6 +9,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { reviewsData } from '../data/projects';
+import { getTestimonials } from '../lib/firestore';
 
 interface ReviewItem {
   text: string;
@@ -91,12 +92,41 @@ const featuredVideos = [
 ];
 
 export default function Reviews() {
+  const [reviews, setReviews] = useState<ReviewItem[]>(allReviews);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const [showAllReviews, setShowAllReviews] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    getTestimonials()
+      .then((items) => {
+        if (!isMounted) return;
+        if (items && items.length > 0) {
+          const mapped: ReviewItem[] = items.map((t) => ({
+            text: t.text,
+            author: t.name,
+            role: t.company ? `${t.role}, ${t.company}` : t.role,
+            date: t.date || 'Recent',
+            rating: t.rating || 5,
+          }));
+          setReviews(mapped);
+        } else {
+          setReviews(allReviews);
+        }
+      })
+      .catch((err) => {
+        console.warn('Error fetching testimonials from Firestore, falling back to static:', err);
+        if (isMounted) setReviews(allReviews);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const totalSlides = featuredVideos.length;
 
@@ -149,8 +179,8 @@ export default function Reviews() {
   };
 
   const visibleGridReviews = showAllReviews
-    ? allReviews
-    : Array.from({ length: 4 }, (_, i) => allReviews[(currentSlide + i) % allReviews.length]);
+    ? reviews
+    : Array.from({ length: 4 }, (_, i) => reviews[(currentSlide + i) % (reviews.length || 1)] || reviews[0]);
 
   const activeVideo = featuredVideos[currentSlide];
 

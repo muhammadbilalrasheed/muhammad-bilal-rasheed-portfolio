@@ -11,10 +11,11 @@ import {
   TrendingUp,
   Shield,
 } from 'lucide-react';
-import { Project } from '../data/projects';
+import { Project } from '../types';
 
 interface SelectedWorkProps {
   projects: Project[];
+  loading?: boolean;
   setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
   setSelectedProjectId: (id: string) => void;
 }
@@ -166,7 +167,7 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
 
                 <div>
                   <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:grid sm:grid-cols-3 sm:gap-2 py-4 border-y border-slate-100 mb-6 bg-slate-50 rounded-xl px-4">
-                    {project.metrics.map((m, mIdx) => (
+                    {(project.metrics || []).map((m, mIdx) => (
                       <div key={mIdx} className="text-center">
                         <span className="text-xs font-bold text-slate-900 block leading-snug">{m}</span>
                       </div>
@@ -175,7 +176,7 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
 
                   <div className="flex items-center justify-between">
                     <div className="flex flex-wrap gap-1.5">
-                      {project.tags.slice(0, 3).map((t) => (
+                      {(project.tags || []).slice(0, 3).map((t) => (
                         <span key={t} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
                           {t}
                         </span>

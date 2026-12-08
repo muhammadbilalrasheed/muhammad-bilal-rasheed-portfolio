@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Grid, List } from 'lucide-react';
 import { projectsData } from '../data/projects';
+import { getQuickProjects } from '../lib/firestore';
+import { QuickProject } from '../types';
 
 interface QuickProjectsProps {
   setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
@@ -18,13 +20,41 @@ const PROJECT_UI_IMAGES: Record<string, string> = {
   'zenith-crypto': 'https://images.unsplash.com/photo-1632505084024-f6bc3021fcce?w=1000&auto=format&fit=crop&q=80',
 };
 
+const STATIC_QUICK_FALLBACK = projectsData.filter(p => p.quickType || p.category === 'Branding' || p.category === 'Products');
+
 export default function QuickProjects({ setCurrentPage, setSelectedProjectId }: QuickProjectsProps) {
+  const [quickProjects, setQuickProjects] = useState<QuickProject[]>(STATIC_QUICK_FALLBACK as unknown as QuickProject[]);
+  const [loading, setLoading] = useState(true);
   const [quickFilter, setQuickFilter] = useState<string>('All');
   const [quickLayout, setQuickLayout] = useState<'grid' | 'list'>('grid');
 
+  useEffect(() => {
+    let isMounted = true;
+    getQuickProjects()
+      .then((items) => {
+        if (!isMounted) return;
+        if (items && items.length > 0) {
+          setQuickProjects(items);
+        } else {
+          setQuickProjects(STATIC_QUICK_FALLBACK as unknown as QuickProject[]);
+        }
+      })
+      .catch((err) => {
+        console.warn('Error fetching quick projects from Firestore, falling back to static:', err);
+        if (isMounted) setQuickProjects(STATIC_QUICK_FALLBACK as unknown as QuickProject[]);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const filteredQuickWork = quickFilter === 'All'
-    ? projectsData.filter(p => p.quickType || p.category === 'Branding' || p.category === 'Products')
-    : projectsData.filter(p => (p.quickType || p.category === 'Branding' || p.category === 'Products') && p.category === quickFilter);
+    ? quickProjects
+    : quickProjects.filter(p => p.category === quickFilter);
 
   return (
     <main className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -47,8 +77,8 @@ export default function QuickProjects({ setCurrentPage, setSelectedProjectId }: 
         <div className="flex flex-wrap gap-2">
           {['All', 'Websites', 'Apps', 'Products', 'Ecommerce', 'Branding', 'Dashboards'].map((cat) => {
             const count = cat === 'All' 
-              ? projectsData.filter(p => p.quickType || p.category === 'Branding' || p.category === 'Products').length 
-              : projectsData.filter(p => (p.quickType || p.category === 'Branding' || p.category === 'Products') && p.category === cat).length;
+              ? quickProjects.length 
+              : quickProjects.filter(p => p.category === cat).length;
             return (
               <button
                 key={cat}
