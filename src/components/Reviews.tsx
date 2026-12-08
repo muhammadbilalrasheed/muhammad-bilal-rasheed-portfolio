@@ -106,7 +106,8 @@ export default function Reviews() {
       .then((items) => {
         if (!isMounted) return;
         if (items && items.length > 0) {
-          const mapped: ReviewItem[] = items.map((t) => ({
+          const published = items.filter((t) => (t.status || 'published') !== 'draft');
+          const mapped: ReviewItem[] = published.map((t) => ({
             text: t.text,
             author: t.name,
             role: t.company ? `${t.role}, ${t.company}` : t.role,
@@ -180,7 +181,12 @@ export default function Reviews() {
 
   const visibleGridReviews = showAllReviews
     ? reviews
-    : Array.from({ length: 4 }, (_, i) => reviews[(currentSlide + i) % (reviews.length || 1)] || reviews[0]);
+    : reviews.length > 0
+      ? Array.from(
+          { length: Math.min(4, reviews.length) },
+          (_, i) => reviews[(currentSlide + i) % reviews.length]
+        )
+      : [];
 
   const activeVideo = featuredVideos[currentSlide];
 

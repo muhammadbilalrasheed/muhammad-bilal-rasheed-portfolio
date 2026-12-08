@@ -273,4 +273,83 @@ export async function getQuickProjectById(quickId: string): Promise<QuickProject
   }
 }
 
+/**
+ * Create a new testimonial document in Firestore database 'default'.
+ */
+export async function createTestimonial(
+  testimonialData: Omit<Testimonial, 'id'>,
+  customId?: string
+): Promise<string> {
+  const cleanData: Record<string, unknown> = {
+    ...testimonialData,
+    status: testimonialData.status || 'published',
+    order: testimonialData.order ?? 99,
+    rating: testimonialData.rating ?? 5,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  const targetSlug = (testimonialData.name || 'testimonial')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+
+  const docId = (customId && customId.trim()) || targetSlug || `testimonial-${Date.now()}`;
+  const docRef = doc(db, 'testimonials', docId);
+  await setDoc(docRef, cleanData);
+  return docId;
+}
+
+/**
+ * Update an existing testimonial document in Firestore database 'default'.
+ */
+export async function updateTestimonial(
+  testimonialId: string,
+  testimonialData: Partial<Testimonial>
+): Promise<void> {
+  const docRef = doc(db, 'testimonials', testimonialId);
+  const cleanData: Record<string, unknown> = {
+    ...testimonialData,
+    updatedAt: new Date().toISOString(),
+  };
+
+  delete cleanData.id;
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  await setDoc(docRef, cleanData, { merge: true });
+}
+
+/**
+ * Delete a testimonial document from Firestore database 'default'.
+ */
+export async function deleteTestimonial(testimonialId: string): Promise<void> {
+  const docRef = doc(db, 'testimonials', testimonialId);
+  await deleteDoc(docRef);
+}
+
+/**
+ * Get a single testimonial by ID from Firestore database 'default'.
+ */
+export async function getTestimonialById(testimonialId: string): Promise<Testimonial | null> {
+  try {
+    const docRef = doc(db, 'testimonials', testimonialId);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return null;
+    return { id: snap.id, ...(snap.data() as Omit<Testimonial, 'id'>) };
+  } catch (err) {
+    console.error('Error fetching testimonial by id:', err);
+    return null;
+  }
+}
 

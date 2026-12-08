@@ -72,18 +72,17 @@ export default function AdminDashboard({
     );
   });
 
-  // Render placeholder for sub-pages scheduled in Phase 2 Steps 8-13
-  if (currentTab !== 'dashboard' && currentTab !== 'projects' && currentTab !== 'quick-projects') {
+  // Render placeholder for sub-pages scheduled in Phase 2 Steps 9-13
+  if (
+    currentTab !== 'dashboard' &&
+    currentTab !== 'projects' &&
+    currentTab !== 'quick-projects' &&
+    currentTab !== 'testimonials'
+  ) {
     const tabDetails: Record<
-      Exclude<AdminTab, 'dashboard' | 'projects' | 'quick-projects'>,
+      Exclude<AdminTab, 'dashboard' | 'projects' | 'quick-projects' | 'testimonials'>,
       { title: string; phase: string; icon: React.ElementType; description: string }
     > = {
-      testimonials: {
-        title: 'Client Testimonials',
-        phase: 'Phase 2 Step 8',
-        icon: Quote,
-        description: 'Review client feedback, ratings, and featured review selections.',
-      },
       services: {
         title: 'Services & Offerings',
         phase: 'Phase 2 Step 9',
@@ -280,8 +279,12 @@ export default function AdminDashboard({
           </button>
 
           {/* Card 3: Testimonials (8) */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between min-h-[148px]">
-            <div className="flex items-start justify-between">
+          <button
+            type="button"
+            onClick={() => onSelectTab('testimonials')}
+            className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-black/20 transition-all text-left flex flex-col justify-between min-h-[148px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C8F542]"
+          >
+            <div className="flex items-start justify-between w-full">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                   Testimonials
@@ -300,7 +303,7 @@ export default function AdminDashboard({
               </div>
               <span className="text-black font-semibold">100% 5-Star</span> &bull; Verified
             </div>
-          </div>
+          </button>
 
           {/* Card 4: Messages (contactMessages count) */}
           <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between min-h-[148px]">

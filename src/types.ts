@@ -116,7 +116,9 @@ export interface Testimonial {
   featured?: boolean;
   order?: number;
   date?: string;
+  status?: 'published' | 'draft';
   createdAt?: string | number | Date;
+  updatedAt?: string | number | Date;
 }
 
 export interface Service {

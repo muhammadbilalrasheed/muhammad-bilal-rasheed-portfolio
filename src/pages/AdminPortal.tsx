@@ -4,6 +4,7 @@ import AdminLayout from '../components/admin/AdminLayout';
 import AdminDashboard from './AdminDashboard';
 import AdminProjects from './AdminProjects';
 import AdminQuickProjects from './AdminQuickProjects';
+import AdminTestimonials from './AdminTestimonials';
 import AdminLogin from './AdminLogin';
 import { AdminTab } from '../components/admin/AdminSidebar';
 import { fetchAdminDashboardData } from '../lib/admin';
@@ -11,7 +12,7 @@ import { fetchAdminDashboardData } from '../lib/admin';
 interface AdminPortalProps {
   onNavigateHome: () => void;
   onRouteChange?: (newRoute: 'admin' | 'admin-login') => void;
-  initialMode?: 'login' | 'dashboard' | 'projects' | 'quick-projects';
+  initialMode?: 'login' | 'dashboard' | 'projects' | 'quick-projects' | 'testimonials';
 }
 
 const tabTitles: Record<AdminTab, string> = {
@@ -35,6 +36,9 @@ export default function AdminPortal({
   const [currentTab, setCurrentTab] = useState<AdminTab>(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase();
+      if (path.includes('/admin/testimonials')) {
+        return 'testimonials';
+      }
       if (path.includes('/admin/quick-projects')) {
         return 'quick-projects';
       }
@@ -42,6 +46,7 @@ export default function AdminPortal({
         return 'projects';
       }
     }
+    if (initialMode === 'testimonials') return 'testimonials';
     if (initialMode === 'quick-projects') return 'quick-projects';
     return initialMode === 'projects' ? 'projects' : 'dashboard';
   });
@@ -53,7 +58,9 @@ export default function AdminPortal({
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname.toLowerCase();
-      if (path.includes('/admin/quick-projects')) {
+      if (path.includes('/admin/testimonials')) {
+        setCurrentTab('testimonials');
+      } else if (path.includes('/admin/quick-projects')) {
         setCurrentTab('quick-projects');
       } else if (path.includes('/admin/projects')) {
         setCurrentTab('projects');
@@ -99,7 +106,11 @@ export default function AdminPortal({
   // Sync tab with URL history
   const handleSelectTab = (tab: AdminTab) => {
     setCurrentTab(tab);
-    if (tab === 'quick-projects') {
+    if (tab === 'testimonials') {
+      if (!window.location.pathname.toLowerCase().includes('/admin/testimonials')) {
+        window.history.pushState(null, '', '/admin/testimonials');
+      }
+    } else if (tab === 'quick-projects') {
       if (!window.location.pathname.toLowerCase().includes('/admin/quick-projects')) {
         window.history.pushState(null, '', '/admin/quick-projects');
       }
@@ -178,6 +189,8 @@ export default function AdminPortal({
         />
       ) : currentTab === 'quick-projects' ? (
         <AdminQuickProjects onViewLiveSite={onNavigateHome} />
+      ) : currentTab === 'testimonials' ? (
+        <AdminTestimonials onViewLiveSite={onNavigateHome} />
       ) : (
         <AdminDashboard
           currentTab={currentTab}
