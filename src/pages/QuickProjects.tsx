@@ -34,7 +34,7 @@ export default function QuickProjects({ setCurrentPage, setSelectedProjectId }: 
       .then((items) => {
         if (!isMounted) return;
         if (items && items.length > 0) {
-          setQuickProjects(items);
+          setQuickProjects(items.filter((p) => (p.status || 'published') !== 'draft'));
         } else {
           setQuickProjects(STATIC_QUICK_FALLBACK as unknown as QuickProject[]);
         }
@@ -126,6 +126,7 @@ export default function QuickProjects({ setCurrentPage, setSelectedProjectId }: 
               <div className={`relative ${quickLayout === 'list' ? 'w-48 h-32 shrink-0' : 'h-48 w-full mb-6'} rounded-2xl bg-slate-900 p-4 flex flex-col justify-between overflow-hidden`}>
                 <img
                   src={
+                    project.image ||
                     PROJECT_UI_IMAGES[project.id] ||
                     'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1000&auto=format&fit=crop&q=80'
                   }
@@ -135,7 +136,7 @@ export default function QuickProjects({ setCurrentPage, setSelectedProjectId }: 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/25 pointer-events-none" />
                 <span className="relative z-10 px-3 py-1 rounded-full bg-white/25 backdrop-blur-md text-white text-[11px] font-bold w-max">
-                  Quick 0{idx + 1}
+                  Quick {String(idx + 1).padStart(2, '0')}
                 </span>
                 <h4 className="relative z-10 text-white font-bold text-lg">{project.title}</h4>
               </div>

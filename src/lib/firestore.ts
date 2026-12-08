@@ -194,3 +194,83 @@ export async function getProjectById(projectId: string): Promise<Project | null>
   }
 }
 
+/**
+ * Create a new quick project document in Firestore database 'default'.
+ */
+export async function createQuickProject(
+  quickData: Omit<QuickProject, 'id'>,
+  customId?: string
+): Promise<string> {
+  const cleanData: Record<string, unknown> = {
+    ...quickData,
+    status: quickData.status || 'published',
+    order: quickData.order ?? 99,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  const targetSlug = (quickData.slug || quickData.title || 'quick-project')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+
+  const docId = (customId && customId.trim()) || targetSlug || `quick-${Date.now()}`;
+  const docRef = doc(db, 'quickProjects', docId);
+  await setDoc(docRef, cleanData);
+  return docId;
+}
+
+/**
+ * Update an existing quick project document in Firestore database 'default'.
+ */
+export async function updateQuickProject(
+  quickId: string,
+  quickData: Partial<QuickProject>
+): Promise<void> {
+  const docRef = doc(db, 'quickProjects', quickId);
+  const cleanData: Record<string, unknown> = {
+    ...quickData,
+    updatedAt: new Date().toISOString(),
+  };
+
+  delete cleanData.id;
+  Object.keys(cleanData).forEach((key) => {
+    if (cleanData[key] === undefined) {
+      delete cleanData[key];
+    }
+  });
+
+  await setDoc(docRef, cleanData, { merge: true });
+}
+
+/**
+ * Delete a quick project document from Firestore database 'default'.
+ */
+export async function deleteQuickProject(quickId: string): Promise<void> {
+  const docRef = doc(db, 'quickProjects', quickId);
+  await deleteDoc(docRef);
+}
+
+/**
+ * Get a single quick project by ID from Firestore database 'default'.
+ */
+export async function getQuickProjectById(quickId: string): Promise<QuickProject | null> {
+  try {
+    const docRef = doc(db, 'quickProjects', quickId);
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) return null;
+    return { id: snap.id, ...(snap.data() as Omit<QuickProject, 'id'>) };
+  } catch (err) {
+    console.error('Error fetching quick project by id:', err);
+    return null;
+  }
+}
+
+

@@ -72,25 +72,12 @@ export default function AdminDashboard({
     );
   });
 
-  // Render placeholder for sub-pages scheduled in Phase 2 Steps 6-13
-  if (currentTab !== 'dashboard') {
+  // Render placeholder for sub-pages scheduled in Phase 2 Steps 8-13
+  if (currentTab !== 'dashboard' && currentTab !== 'projects' && currentTab !== 'quick-projects') {
     const tabDetails: Record<
-      Exclude<AdminTab, 'dashboard'>,
+      Exclude<AdminTab, 'dashboard' | 'projects' | 'quick-projects'>,
       { title: string; phase: string; icon: React.ElementType; description: string }
     > = {
-      projects: {
-        title: 'Projects Management',
-        phase: 'Phase 2 Step 6',
-        icon: FolderKanban,
-        description:
-          'Create, edit, reorder, and publish portfolio case studies with live Firestore sync.',
-      },
-      'quick-projects': {
-        title: 'Quick Projects',
-        phase: 'Phase 2 Step 7',
-        icon: Zap,
-        description: 'Manage rapid micro-case studies and experimental digital builds.',
-      },
       testimonials: {
         title: 'Client Testimonials',
         phase: 'Phase 2 Step 8',
@@ -268,8 +255,12 @@ export default function AdminDashboard({
           </div>
 
           {/* Card 2: Quick Projects (3) */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between min-h-[148px]">
-            <div className="flex items-start justify-between">
+          <button
+            type="button"
+            onClick={() => onSelectTab('quick-projects')}
+            className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md hover:border-black/20 transition-all text-left flex flex-col justify-between min-h-[148px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C8F542]"
+          >
+            <div className="flex items-start justify-between w-full">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                   Quick Projects
@@ -284,9 +275,9 @@ export default function AdminDashboard({
             </div>
             <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
               <span className="w-2 h-2 rounded-full bg-[#C8F542]" />
-              <span className="text-black font-semibold">3 Active</span> &bull; Micro-Builds
+              <span className="text-black font-semibold">{data?.stats.quickProjects ?? 3} Active</span> &bull; Micro-Builds
             </div>
-          </div>
+          </button>
 
           {/* Card 3: Testimonials (8) */}
           <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all text-left flex flex-col justify-between min-h-[148px]">

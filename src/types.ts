@@ -99,6 +99,8 @@ export interface QuickProject {
   reviewRole?: string;
   featured?: boolean;
   order?: number;
+  status?: 'published' | 'draft';
+  link?: string;
   createdAt?: string | number | Date;
   updatedAt?: string | number | Date;
 }
