@@ -1,16 +1,28 @@
 import React from 'react';
 import { Star } from 'lucide-react';
 import { SiteSettings } from '../types';
+import { PublicRoute } from '../lib/router';
 
 interface FooterProps {
-  setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  setCurrentPage: (page: PublicRoute) => void;
+  onNavigateToSection?: (sectionId: string) => void;
   siteSettings?: SiteSettings | null;
 }
 
 const DEFAULT_FOOTER_TEXT =
   'Professional Web Designer & Developer. Crafting high-performance digital products from Karachi & Dubai to the world.';
 
-export default function Footer({ setCurrentPage, siteSettings }: FooterProps) {
+export default function Footer({ setCurrentPage, onNavigateToSection, siteSettings }: FooterProps) {
+  const navigateSection = (sectionId: string) => {
+    if (onNavigateToSection) {
+      onNavigateToSection(sectionId);
+    } else {
+      setCurrentPage('home');
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+  };
   const rawSettings = (siteSettings || {}) as unknown as Record<string, unknown>;
   const displayName =
     (typeof rawSettings.fullName === 'string' && rawSettings.fullName.trim()) ||
@@ -57,8 +69,8 @@ export default function Footer({ setCurrentPage, siteSettings }: FooterProps) {
               <li><button onClick={() => setCurrentPage('all-work')} className="hover:text-[#C8F542] transition-colors">My Work</button></li>
               <li><button onClick={() => setCurrentPage('quick-projects')} className="hover:text-[#C8F542] transition-colors">Quick Projects</button></li>
               <li><button onClick={() => setCurrentPage('process')} className="hover:text-[#C8F542] transition-colors">Process & Journey</button></li>
-              <li><button onClick={() => { setCurrentPage('home'); setTimeout(() => { document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }); }, 100); }} className="hover:text-[#C8F542] transition-colors">Services</button></li>
-              <li><button onClick={() => { setCurrentPage('home'); setTimeout(() => { document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' }); }, 100); }} className="hover:text-[#C8F542] transition-colors">Reviews</button></li>
+              <li><button onClick={() => navigateSection('services')} className="hover:text-[#C8F542] transition-colors">Services</button></li>
+              <li><button onClick={() => navigateSection('reviews')} className="hover:text-[#C8F542] transition-colors">Reviews</button></li>
             </ul>
           </div>
 
@@ -68,7 +80,7 @@ export default function Footer({ setCurrentPage, siteSettings }: FooterProps) {
               {['Strategy', 'Web Design & Dev', 'Product & App Design', 'Branding', 'Motion Design', 'Pitch Decks'].map((service) => (
                 <li key={service}>
                   <button
-                    onClick={() => { setCurrentPage('home'); setTimeout(() => { document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }); }, 100); }}
+                    onClick={() => navigateSection('services')}
                     className="hover:text-[#C8F542] transition-colors text-left"
                   >
                     {service}
@@ -81,7 +93,7 @@ export default function Footer({ setCurrentPage, siteSettings }: FooterProps) {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Hire & Connect</h4>
             <ul className="space-y-3 text-sm font-medium text-slate-300">
-              <li><a href="#contact" onClick={() => setCurrentPage('home')} className="hover:text-[#C8F542] transition-colors">Start A Project</a></li>
+              <li><a href="#contact" onClick={(e) => { e.preventDefault(); navigateSection('contact'); }} className="hover:text-[#C8F542] transition-colors">Start A Project</a></li>
               <li><button onClick={() => setCurrentPage('process')} className="hover:text-[#C8F542] transition-colors">How I Work</button></li>
               {socialLinks.map((link, idx) => {
                 const p = link.platform.trim();

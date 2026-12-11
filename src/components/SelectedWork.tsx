@@ -12,11 +12,12 @@ import {
   Shield,
 } from 'lucide-react';
 import { Project } from '../types';
+import { PublicRoute } from '../lib/router';
 
 interface SelectedWorkProps {
   projects: Project[];
   loading?: boolean;
-  setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  setCurrentPage: (page: PublicRoute) => void;
   setSelectedProjectId: (id: string) => void;
 }
 

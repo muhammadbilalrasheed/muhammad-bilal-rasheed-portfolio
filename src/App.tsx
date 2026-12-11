@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
@@ -8,29 +8,44 @@ import HowIWork from './pages/HowIWork';
 import ProjectDetail from './pages/ProjectDetail';
 import AdminPortal from './pages/AdminPortal';
 import { AdminAuthProvider } from './context/AdminAuthContext';
-import { getSiteSettings } from './lib/firestore';
-import { SiteSettings } from './types';
-
-type PublicRoute = 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail';
-type AppRoute = PublicRoute | 'admin' | 'admin-login';
+import { getProjects, getQuickProjects, getSiteSettings } from './lib/firestore';
+import { projectsData, quickProjectsFallbackData } from './data/projects';
+import { Project, SiteSettings } from './types';
+import {
+  AppRoute,
+  PublicRoute,
+  getPathForPublicRoute,
+  parseAppRoute,
+} from './lib/router';
+import { applySeoToDocument } from './lib/seo';
 
 export default function App() {
-  const getInitialRoute = (): AppRoute => {
+  const initialParsed = useMemo(() => {
     if (typeof window !== 'undefined') {
-      const path = window.location.pathname.toLowerCase();
-      if (path === '/admin/login' || path.startsWith('/admin/login')) {
-        return 'admin-login';
-      }
-      if (path === '/admin' || path.startsWith('/admin')) {
-        return 'admin';
-      }
+      return parseAppRoute(window.location.pathname);
     }
-    return 'home';
-  };
+    return { route: 'home' as AppRoute };
+  }, []);
 
-  const [route, setRoute] = useState<AppRoute>(getInitialRoute);
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('uray');
+  const [route, setRoute] = useState<AppRoute>(initialParsed.route);
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(
+    initialParsed.projectSlug || 'uray'
+  );
+  const selectedProjectIdRef = useRef<string>(initialParsed.projectSlug || 'uray');
+
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
+  const [siteSettingsLoaded, setSiteSettingsLoaded] = useState<boolean>(false);
+  const [projects, setProjects] = useState<Project[]>(projectsData);
+  const [quickProjects, setQuickProjects] = useState<Project[]>(
+    quickProjectsFallbackData
+  );
+  const [resolvedDetailProject, setResolvedDetailProject] =
+    useState<Project | null>(null);
+
+  const inAppHistoryCountRef = useRef<number>(0);
+  const pendingSectionRef = useRef<string | null>(
+    initialParsed.route === 'about' ? 'about' : null
+  );
 
   const refreshSiteSettings = useCallback(() => {
     getSiteSettings()
@@ -39,65 +54,211 @@ export default function App() {
       })
       .catch((err) => {
         console.warn('Error fetching siteSettings in App:', err);
+      })
+      .finally(() => {
+        setSiteSettingsLoaded(true);
       });
   }, []);
 
   useEffect(() => {
     refreshSiteSettings();
+    Promise.allSettled([getProjects(), getQuickProjects()]).then(
+      ([projRes, quickRes]) => {
+        if (
+          projRes.status === 'fulfilled' &&
+          projRes.value &&
+          projRes.value.length > 0
+        ) {
+          setProjects(projRes.value);
+        }
+        if (
+          quickRes.status === 'fulfilled' &&
+          quickRes.value &&
+          quickRes.value.length > 0
+        ) {
+          setQuickProjects(quickRes.value as unknown as Project[]);
+        }
+      }
+    );
   }, [refreshSiteSettings]);
 
-  // Handle browser back/forward buttons
+  const pushAppUrl = useCallback((targetPath: string, replace = false) => {
+    if (typeof window === 'undefined') return;
+    if (window.location.pathname === targetPath) return;
+    if (replace) {
+      window.history.replaceState({ inApp: true }, '', targetPath);
+    } else {
+      window.history.pushState({ inApp: true }, '', targetPath);
+      inAppHistoryCountRef.current += 1;
+    }
+  }, []);
+
+  // Handle browser back/forward buttons across all routes
   useEffect(() => {
     const handlePopState = () => {
-      const path = window.location.pathname.toLowerCase();
-      if (path.startsWith('/admin/login')) {
-        setRoute('admin-login');
-      } else if (path.startsWith('/admin')) {
-        setRoute('admin');
-      } else {
-        setRoute('home');
+      const parsed = parseAppRoute(window.location.pathname);
+      if (parsed.projectSlug) {
+        selectedProjectIdRef.current = parsed.projectSlug;
+        setSelectedProjectId(parsed.projectSlug);
       }
+      if (parsed.route === 'about') {
+        pendingSectionRef.current = 'about';
+      }
+      inAppHistoryCountRef.current = Math.max(0, inAppHistoryCountRef.current - 1);
+      setRoute(parsed.route);
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Keyboard shortcut Ctrl+Shift+A or Cmd+Shift+A for easy admin portal toggle
+  // Keyboard shortcut Ctrl+Shift+A or Cmd+Shift+A for admin portal toggle
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
         e.preventDefault();
         if (route === 'admin' || route === 'admin-login') {
-          window.history.pushState(null, '', '/');
+          pushAppUrl('/');
           setRoute('home');
         } else {
-          window.history.pushState(null, '', '/admin');
+          pushAppUrl('/admin');
           setRoute('admin');
         }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [route]);
+  }, [route, pushAppUrl]);
 
-  // Scroll to top on page change
+  // Scroll to top or pending section on page change
   useEffect(() => {
+    if (route === 'admin' || route === 'admin-login') return;
+
+    const sectionToScroll =
+      route === 'about' ? 'about' : pendingSectionRef.current;
+
+    if ((route === 'home' || route === 'about') && sectionToScroll) {
+      pendingSectionRef.current = null;
+      const timer = window.setTimeout(() => {
+        document
+          .getElementById(sectionToScroll)
+          ?.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+      return () => window.clearTimeout(timer);
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [route, selectedProjectId]);
 
-  const handleNavigatePublic = (page: PublicRoute) => {
-    if (route === 'admin' || route === 'admin-login') {
-      window.history.pushState(null, '', '/');
-    }
-    setRoute(page);
-  };
+  const resolveProjectSlug = useCallback(
+    (idOrSlug: string): string => {
+      const normalized = decodeURIComponent(idOrSlug || '').toLowerCase();
+      const found = [...projects, ...quickProjects].find(
+        (p) =>
+          p.id.toLowerCase() === normalized ||
+          (p.slug && p.slug.toLowerCase() === normalized)
+      );
+      return found?.slug || found?.id || idOrSlug;
+    },
+    [projects, quickProjects]
+  );
 
-  const handleNavigateHomeFromAdmin = () => {
+  const handleSelectProjectId = useCallback(
+    (idOrSlug: string) => {
+      const slug = resolveProjectSlug(idOrSlug);
+      selectedProjectIdRef.current = slug;
+      setSelectedProjectId(slug);
+      pushAppUrl(getPathForPublicRoute('project-detail', slug));
+      setRoute('project-detail');
+    },
+    [resolveProjectSlug, pushAppUrl]
+  );
+
+  const handleNavigatePublic = useCallback(
+    (page: PublicRoute) => {
+      const targetPath = getPathForPublicRoute(
+        page,
+        page === 'project-detail' ? selectedProjectIdRef.current : undefined
+      );
+      if (page === 'about') {
+        pendingSectionRef.current = 'about';
+      }
+      pushAppUrl(targetPath);
+      setRoute(page);
+    },
+    [pushAppUrl]
+  );
+
+  const handleNavigateToSection = useCallback(
+    (sectionId: string) => {
+      if (route === 'home' || route === 'about') {
+        if (sectionId !== 'about' && window.location.pathname !== '/') {
+          pushAppUrl('/');
+          setRoute('home');
+        }
+        window.setTimeout(() => {
+          document
+            .getElementById(sectionId)
+            ?.scrollIntoView({ behavior: 'smooth' });
+        }, 40);
+        return;
+      }
+
+      pendingSectionRef.current = sectionId;
+      pushAppUrl(sectionId === 'about' ? '/about' : '/');
+      setRoute(sectionId === 'about' ? 'about' : 'home');
+    },
+    [route, pushAppUrl]
+  );
+
+  const handleBackFromProject = useCallback(() => {
+    if (inAppHistoryCountRef.current > 0) {
+      window.history.back();
+    } else {
+      handleNavigatePublic('all-work');
+    }
+  }, [handleNavigatePublic]);
+
+  const handleNavigateHomeFromAdmin = useCallback(() => {
     refreshSiteSettings();
-    window.history.pushState(null, '', '/');
+    pushAppUrl('/');
     setRoute('home');
-  };
+  }, [refreshSiteSettings, pushAppUrl]);
+
+  const activeProject = useMemo(() => {
+    if (route !== 'project-detail') return null;
+    const normalized = decodeURIComponent(selectedProjectId || '').toLowerCase();
+    if (
+      resolvedDetailProject &&
+      (resolvedDetailProject.id.toLowerCase() === normalized ||
+        resolvedDetailProject.slug?.toLowerCase() === normalized)
+    ) {
+      return resolvedDetailProject;
+    }
+    return (
+      [...projects, ...quickProjects].find(
+        (p) =>
+          p.id.toLowerCase() === normalized ||
+          (p.slug && p.slug.toLowerCase() === normalized)
+      ) ||
+      projects[0] ||
+      null
+    );
+  }, [route, selectedProjectId, resolvedDetailProject, projects, quickProjects]);
+
+  useEffect(() => {
+    const pathname =
+      typeof window !== 'undefined' ? window.location.pathname : '/';
+    applySeoToDocument({
+      route,
+      pathname,
+      project: activeProject,
+      projects,
+      siteSettings,
+    });
+  }, [route, activeProject, projects, siteSettings]);
+
+  const isHomeView = route === 'home' || route === 'about';
 
   return (
     <AdminAuthProvider>
@@ -114,23 +275,31 @@ export default function App() {
             <Navbar
               currentPage={route}
               setCurrentPage={handleNavigatePublic}
+              onNavigateToSection={handleNavigateToSection}
               siteSettings={siteSettings}
+              siteSettingsLoaded={siteSettingsLoaded}
             />
 
-            {route === 'home' && (
+            {isHomeView && (
               <Home
                 setCurrentPage={handleNavigatePublic}
-                setSelectedProjectId={setSelectedProjectId}
+                setSelectedProjectId={handleSelectProjectId}
                 siteSettings={siteSettings}
               />
             )}
 
             {route === 'all-work' && (
-              <AllWork setCurrentPage={handleNavigatePublic} setSelectedProjectId={setSelectedProjectId} />
+              <AllWork
+                setCurrentPage={handleNavigatePublic}
+                setSelectedProjectId={handleSelectProjectId}
+              />
             )}
 
             {route === 'quick-projects' && (
-              <QuickProjects setCurrentPage={handleNavigatePublic} setSelectedProjectId={setSelectedProjectId} />
+              <QuickProjects
+                setCurrentPage={handleNavigatePublic}
+                setSelectedProjectId={handleSelectProjectId}
+              />
             )}
 
             {route === 'process' && (
@@ -141,11 +310,18 @@ export default function App() {
               <ProjectDetail
                 selectedProjectId={selectedProjectId}
                 setCurrentPage={handleNavigatePublic}
-                setSelectedProjectId={setSelectedProjectId}
+                setSelectedProjectId={handleSelectProjectId}
+                onBack={handleBackFromProject}
+                onNavigateToSection={handleNavigateToSection}
+                onResolvedProject={setResolvedDetailProject}
               />
             )}
 
-            <Footer setCurrentPage={handleNavigatePublic} siteSettings={siteSettings} />
+            <Footer
+              setCurrentPage={handleNavigatePublic}
+              onNavigateToSection={handleNavigateToSection}
+              siteSettings={siteSettings}
+            />
           </>
         )}
       </div>

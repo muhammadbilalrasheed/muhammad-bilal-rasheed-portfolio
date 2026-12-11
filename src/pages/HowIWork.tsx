@@ -3,9 +3,10 @@ import { CheckCircle2, Sparkles } from 'lucide-react';
 import { processJourneySteps, servicesTabs } from '../data/projects';
 import { getServices } from '../lib/firestore';
 import { Service } from '../types';
+import { PublicRoute } from '../lib/router';
 
 interface HowIWorkProps {
-  setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  setCurrentPage: (page: PublicRoute) => void;
 }
 
 export default function HowIWork({ setCurrentPage }: HowIWorkProps) {

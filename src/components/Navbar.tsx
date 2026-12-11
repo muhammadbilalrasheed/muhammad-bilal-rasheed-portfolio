@@ -1,27 +1,96 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, X, ChevronDown, TrendingUp, Zap, Star } from 'lucide-react';
 import { SiteSettings } from '../types';
-
-const DEFAULT_AVATAR =
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+import { PublicRoute } from '../lib/router';
 
 interface NavbarProps {
   currentPage: string;
-  setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  setCurrentPage: (page: PublicRoute) => void;
+  onNavigateToSection?: (sectionId: string) => void;
   siteSettings?: SiteSettings | null;
+  siteSettingsLoaded?: boolean;
 }
 
-export default function Navbar({ currentPage, setCurrentPage, siteSettings }: NavbarProps) {
+export default function Navbar({
+  currentPage,
+  setCurrentPage,
+  onNavigateToSection,
+  siteSettings,
+  siteSettingsLoaded = false,
+}: NavbarProps) {
   const rawSettings = (siteSettings || {}) as unknown as Record<string, unknown>;
   const displayName =
     (typeof rawSettings.fullName === 'string' && rawSettings.fullName.trim()) ||
     siteSettings?.name?.trim() ||
     'Muhammad Bilal Rasheed';
-  const avatarSrc = siteSettings?.avatar?.trim() || DEFAULT_AVATAR;
+  const rawAvatarUrl = siteSettings?.avatar?.trim() || '';
   const ratingText =
     (siteSettings?.stats?.rating !== undefined && String(siteSettings.stats.rating).trim()) ||
     siteSettings?.rating?.trim() ||
     '5.0';
+  const [loadedAvatarUrl, setLoadedAvatarUrl] = useState<string | null>(null);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    if (!siteSettingsLoaded || !rawAvatarUrl) {
+      setLoadedAvatarUrl(null);
+      setAvatarFailed(false);
+      return;
+    }
+
+    let cancelled = false;
+    setAvatarFailed(false);
+
+    const img = new window.Image();
+    img.onload = () => {
+      if (!cancelled) {
+        setLoadedAvatarUrl(rawAvatarUrl);
+        setAvatarFailed(false);
+      }
+    };
+    img.onerror = () => {
+      if (!cancelled) {
+        setLoadedAvatarUrl(null);
+        setAvatarFailed(true);
+      }
+    };
+    img.src = rawAvatarUrl;
+
+    if (img.complete && img.naturalWidth > 0) {
+      setLoadedAvatarUrl(rawAvatarUrl);
+      setAvatarFailed(false);
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [rawAvatarUrl, siteSettingsLoaded]);
+
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('') || 'MB';
+
+  const isAvatarPending =
+    !siteSettingsLoaded ||
+    (Boolean(rawAvatarUrl) && loadedAvatarUrl !== rawAvatarUrl && !avatarFailed);
+  const readyAvatarSrc =
+    siteSettingsLoaded && rawAvatarUrl && loadedAvatarUrl === rawAvatarUrl
+      ? loadedAvatarUrl
+      : null;
+
+  const navigateSection = (sectionId: string) => {
+    if (onNavigateToSection) {
+      onNavigateToSection(sectionId);
+    } else {
+      setCurrentPage('home');
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
+  };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [workDropdownOpen, setWorkDropdownOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -108,12 +177,20 @@ export default function Navbar({ currentPage, setCurrentPage, siteSettings }: Na
           }`}
         >
           <div className="relative shrink-0">
-            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-full overflow-hidden border-2 border-slate-200 group-hover:border-[#C8F542] transition-colors">
-              <img
-                src={avatarSrc}
-                alt={displayName}
-                className="w-full h-full object-cover"
-              />
+            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-full overflow-hidden border-2 border-slate-200 group-hover:border-[#C8F542] transition-colors bg-slate-200">
+              {readyAvatarSrc ? (
+                <img
+                  src={readyAvatarSrc}
+                  alt={displayName}
+                  className="w-full h-full object-cover"
+                />
+              ) : isAvatarPending ? (
+                <div className="w-full h-full bg-slate-200 animate-pulse" aria-hidden="true" />
+              ) : (
+                <div className="w-full h-full bg-[#111111] text-[#C8F542] flex items-center justify-center text-xs lg:text-sm font-black tracking-tight">
+                  {initials}
+                </div>
+              )}
             </div>
             <span
               className={`hidden lg:block absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[#C8F542] border-2 ${
@@ -141,8 +218,7 @@ export default function Navbar({ currentPage, setCurrentPage, siteSettings }: Na
               onMouseEnter={!isScrolled ? openDropdown : undefined}
               onClick={() => {
                 if (isScrolled) {
-                  setCurrentPage('home');
-                  setTimeout(() => { document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' }); }, 100);
+                  navigateSection('work');
                 } else {
                   setWorkDropdownOpen((prev) => !prev);
                 }
@@ -173,7 +249,7 @@ export default function Navbar({ currentPage, setCurrentPage, siteSettings }: Na
             <span className="text-slate-300 px-1">•</span>
             <button
               onMouseEnter={() => setWorkDropdownOpen(false)}
-              onClick={() => { setWorkDropdownOpen(false); setCurrentPage('home'); setTimeout(() => { document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' }); }, 100); }}
+              onClick={() => { setWorkDropdownOpen(false); navigateSection('services'); }}
               className="lg:px-3 xl:px-4 py-2 rounded-full text-slate-800 hover:text-black transition-colors whitespace-nowrap"
             >
               Services
@@ -189,7 +265,7 @@ export default function Navbar({ currentPage, setCurrentPage, siteSettings }: Na
             <span className="text-slate-300 px-1">•</span>
             <button
               onMouseEnter={() => setWorkDropdownOpen(false)}
-              onClick={() => { setWorkDropdownOpen(false); setCurrentPage('home'); setTimeout(() => { document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' }); }, 100); }}
+              onClick={() => { setWorkDropdownOpen(false); navigateSection('reviews'); }}
               className="lg:px-3 xl:px-4 py-2 rounded-full text-slate-800 hover:text-black transition-colors whitespace-nowrap"
             >
               Reviews
@@ -306,7 +382,10 @@ export default function Navbar({ currentPage, setCurrentPage, siteSettings }: Na
         <div className="hidden lg:flex items-center shrink-0">
           <a
             href="#contact"
-            onClick={() => { setCurrentPage('home'); }}
+            onClick={(e) => {
+              e.preventDefault();
+              navigateSection('contact');
+            }}
             className="h-[60px] pl-7 pr-2 rounded-full bg-black text-white hover:bg-slate-900 font-semibold text-[18px] transition-all duration-300 shadow-[0_8px_24px_rgba(0,0,0,0.16)] inline-flex items-center gap-4 group whitespace-nowrap"
           >
             <span>Start A Project</span>
@@ -348,12 +427,20 @@ export default function Navbar({ currentPage, setCurrentPage, siteSettings }: Na
               }}
               className="flex items-center gap-3 text-left"
             >
-              <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-slate-200 shrink-0">
-                <img
-                  src={avatarSrc}
-                  alt={displayName}
-                  className="w-full h-full object-cover"
-                />
+              <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-slate-200 shrink-0 bg-slate-200">
+                {readyAvatarSrc ? (
+                  <img
+                    src={readyAvatarSrc}
+                    alt={displayName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : isAvatarPending ? (
+                  <div className="w-full h-full bg-slate-200 animate-pulse" aria-hidden="true" />
+                ) : (
+                  <div className="w-full h-full bg-[#111111] text-[#C8F542] flex items-center justify-center text-xs font-black tracking-tight">
+                    {initials}
+                  </div>
+                )}
               </div>
               <span className="text-sm font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
                 {displayName}
@@ -402,11 +489,8 @@ export default function Navbar({ currentPage, setCurrentPage, siteSettings }: Na
                 label: 'Services',
                 num: '04',
                 onClick: () => {
-                  setCurrentPage('home');
                   setMobileMenuOpen(false);
-                  setTimeout(() => {
-                    document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 100);
+                  navigateSection('services');
                 },
               },
               {
@@ -421,11 +505,8 @@ export default function Navbar({ currentPage, setCurrentPage, siteSettings }: Na
                 label: 'Reviews',
                 num: '06',
                 onClick: () => {
-                  setCurrentPage('home');
                   setMobileMenuOpen(false);
-                  setTimeout(() => {
-                    document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 100);
+                  navigateSection('reviews');
                 },
               },
             ].map((item) => (
@@ -453,12 +534,10 @@ export default function Navbar({ currentPage, setCurrentPage, siteSettings }: Na
             </div>
             <a
               href="#contact"
-              onClick={() => {
-                setCurrentPage('home');
+              onClick={(e) => {
+                e.preventDefault();
                 setMobileMenuOpen(false);
-                setTimeout(() => {
-                  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                }, 100);
+                navigateSection('contact');
               }}
               className="w-full py-3.5 px-5 rounded-full bg-black text-white font-bold text-base flex items-center justify-between shadow-lg"
             >

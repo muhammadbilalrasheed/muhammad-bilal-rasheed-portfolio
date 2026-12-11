@@ -3,9 +3,10 @@ import { Grid, List } from 'lucide-react';
 import { quickProjectsFallbackData } from '../data/projects';
 import { getQuickProjects } from '../lib/firestore';
 import { QuickProject } from '../types';
+import { PublicRoute } from '../lib/router';
 
 interface QuickProjectsProps {
-  setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  setCurrentPage: (page: PublicRoute) => void;
   setSelectedProjectId: (id: string) => void;
 }
 

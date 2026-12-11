@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, ExternalLink, Check } from 'lucide-react';
-import { projectsData } from '../data/projects';
-import { getProjects } from '../lib/firestore';
+import { projectsData, quickProjectsFallbackData } from '../data/projects';
+import { getProjects, getQuickProjects } from '../lib/firestore';
 import { Project } from '../types';
+import { PublicRoute } from '../lib/router';
 
 interface ProjectDetailProps {
   selectedProjectId: string;
-  setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  setCurrentPage: (page: PublicRoute) => void;
   setSelectedProjectId: (id: string) => void;
+  onBack?: () => void;
+  onNavigateToSection?: (sectionId: string) => void;
+  onResolvedProject?: (project: Project) => void;
 }
 
 const PROJECT_UI_IMAGES: Record<string, string> = {
@@ -21,24 +25,41 @@ const PROJECT_UI_IMAGES: Record<string, string> = {
   'zenith-crypto': 'https://images.unsplash.com/photo-1632505084024-f6bc3021fcce?w=1000&auto=format&fit=crop&q=80',
 };
 
-export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSelectedProjectId }: ProjectDetailProps) {
+export default function ProjectDetail({
+  selectedProjectId,
+  setCurrentPage,
+  setSelectedProjectId,
+  onBack,
+  onNavigateToSection,
+  onResolvedProject,
+}: ProjectDetailProps) {
   const [allProjects, setAllProjects] = useState<Project[]>(projectsData);
+  const [quickProjects, setQuickProjects] = useState<Project[]>(quickProjectsFallbackData);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
-    getProjects()
-      .then((items) => {
+    Promise.allSettled([getProjects(), getQuickProjects()])
+      .then(([projRes, quickRes]) => {
         if (!isMounted) return;
-        if (items && items.length > 0) {
-          setAllProjects(items);
+        if (projRes.status === 'fulfilled' && projRes.value && projRes.value.length > 0) {
+          setAllProjects(projRes.value);
         } else {
           setAllProjects(projectsData);
+        }
+
+        if (quickRes.status === 'fulfilled' && quickRes.value && quickRes.value.length > 0) {
+          setQuickProjects(quickRes.value as unknown as Project[]);
+        } else {
+          setQuickProjects(quickProjectsFallbackData);
         }
       })
       .catch((err) => {
         console.warn('Error fetching projects from Firestore in ProjectDetail, falling back to static:', err);
-        if (isMounted) setAllProjects(projectsData);
+        if (isMounted) {
+          setAllProjects(projectsData);
+          setQuickProjects(quickProjectsFallbackData);
+        }
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -50,31 +71,24 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
 
   const publishedProjects = allProjects.filter((p) => (p.status || 'published') !== 'draft');
   const displayProjects = publishedProjects.length > 0 ? publishedProjects : allProjects;
-  const currentIndex = displayProjects.findIndex(p => p.id === selectedProjectId);
+  const publishedQuick = quickProjects.filter((p) => (p.status || 'published') !== 'draft');
+
+  const normalizedSelected = decodeURIComponent(selectedProjectId || '').toLowerCase();
+  const matchProject = (p: Project) =>
+    (p.slug && p.slug.toLowerCase() === normalizedSelected) ||
+    p.id.toLowerCase() === normalizedSelected;
+
+  const currentIndex = displayProjects.findIndex(matchProject);
+  const matchedQuick = currentIndex === -1 ? publishedQuick.find(matchProject) : undefined;
   const projectNumber = currentIndex >= 0 ? currentIndex + 1 : 1;
-  const currentProject = displayProjects[projectNumber - 1] || displayProjects[0];
+  const currentProject =
+    (currentIndex >= 0 ? displayProjects[currentIndex] : matchedQuick) || displayProjects[0];
 
   useEffect(() => {
-    if (loading || !currentProject || typeof document === 'undefined') return;
-    const prevTitle = document.title;
-    const metaDescEl = document.querySelector('meta[name="description"]');
-    const prevMetaDesc = metaDescEl?.getAttribute('content') || '';
-
-    document.title = currentProject.seoTitle || currentProject.title;
-    if (metaDescEl && (currentProject.metaDescription || currentProject.shortDesc)) {
-      metaDescEl.setAttribute(
-        'content',
-        currentProject.metaDescription || currentProject.shortDesc || ''
-      );
+    if (!loading && currentProject && onResolvedProject) {
+      onResolvedProject(currentProject);
     }
-
-    return () => {
-      document.title = prevTitle;
-      if (metaDescEl && prevMetaDesc) {
-        metaDescEl.setAttribute('content', prevMetaDesc);
-      }
-    };
-  }, [loading, currentProject]);
+  }, [loading, currentProject, onResolvedProject]);
 
   if (loading) {
     return (
@@ -115,7 +129,14 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
 
   return (
     <main className="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+      <button
+        type="button"
+        onClick={() => (onBack ? onBack() : window.history.back())}
+        className="text-xs font-bold text-black hover:underline mb-4 inline-flex items-center gap-1.5"
+      >
+        ← Back
+      </button>
+
       <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-8">
         <button onClick={() => setCurrentPage('home')} className="hover:text-black">Home</button>
         <span>&gt;</span>
@@ -143,7 +164,14 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
       <div className="flex flex-wrap gap-4 mb-12">
         <a
           href="#contact"
-          onClick={() => setCurrentPage('home')}
+          onClick={(e) => {
+            e.preventDefault();
+            if (onNavigateToSection) {
+              onNavigateToSection('contact');
+            } else {
+              setCurrentPage('home');
+            }
+          }}
           className="px-8 py-4 rounded-2xl bg-black text-white font-bold text-sm hover:bg-slate-900 shadow-lg flex items-center gap-3"
         >
           <span>Start A Similar Project</span>
@@ -416,7 +444,7 @@ export default function ProjectDetail({ selectedProjectId, setCurrentPage, setSe
           {displayProjects.map((p) => (
             <div
               key={p.id}
-              onClick={() => setSelectedProjectId(p.id)}
+              onClick={() => setSelectedProjectId(p.slug || p.id)}
               className={`bg-white rounded-2xl p-5 border shadow-sm hover:shadow-md cursor-pointer group ${p.id === currentProject.id ? 'border-black ring-2 ring-black/10' : 'border-slate-200'}`}
             >
               <div className={`relative h-32 rounded-xl bg-gradient-to-br ${p.gradient || 'from-stone-800 via-neutral-800 to-black'} mb-4 p-3 flex items-end overflow-hidden`}>

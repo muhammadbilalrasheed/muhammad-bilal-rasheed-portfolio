@@ -1,6 +1,7 @@
 import React from 'react';
 import { Star } from 'lucide-react';
 import { Project, SiteSettings } from '../types';
+import { PublicRoute } from '../lib/router';
 
 const HERO_MARQUEE_IMAGES: Record<string, string> = {
   sportefy: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?w=900&auto=format&fit=crop&q=80',
@@ -12,7 +13,7 @@ const HERO_MARQUEE_IMAGES: Record<string, string> = {
 interface HeroProps {
   projects: Project[];
   loading?: boolean;
-  setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  setCurrentPage: (page: PublicRoute) => void;
   setSelectedProjectId: (id: string) => void;
   siteSettings?: SiteSettings | null;
 }

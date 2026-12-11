@@ -11,9 +11,10 @@ import Contact from '../components/Contact';
 import { projectsData } from '../data/projects';
 import { getProjects } from '../lib/firestore';
 import { Project, SiteSettings } from '../types';
+import { PublicRoute } from '../lib/router';
 
 interface HomeProps {
-  setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  setCurrentPage: (page: PublicRoute) => void;
   setSelectedProjectId: (id: string) => void;
   siteSettings?: SiteSettings | null;
 }

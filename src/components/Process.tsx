@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Compass, CheckCircle2, ArrowRight, Star, Sparkles } from 'lucide-react';
+import { PublicRoute } from '../lib/router';
 
 interface ProcessProps {
-  setCurrentPage: (page: 'home' | 'all-work' | 'quick-projects' | 'process' | 'project-detail') => void;
+  setCurrentPage: (page: PublicRoute) => void;
 }
 
 export default function Process({ setCurrentPage }: ProcessProps) {
