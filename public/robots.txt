@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/
 
-Sitemap: https://offibilal.vercel.app/sitemap.xml
+Sitemap: https://muhammdbilalrasheed.online/sitemap.xml

@@ -1,7 +1,7 @@
 import { Project, SiteSettings } from '../types';
-import { AppRoute } from './router';
+import { AppRoute, SITE_URL } from './router';
 
-export const DEFAULT_SITE_URL = 'https://offibilal.vercel.app';
+export { SITE_URL };
 export const DEFAULT_OG_IMAGE =
   'https://res.cloudinary.com/dpxc652k4/image/upload/v1784552524/projects/Screenshot_2026-07-20_175618_jof2b4.png';
 
@@ -25,10 +25,7 @@ function getDisplayName(siteSettings?: SiteSettings | null): string {
 }
 
 function getSiteOrigin(): string {
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
-  }
-  return DEFAULT_SITE_URL;
+  return SITE_URL;
 }
 
 function upsertMetaTag(

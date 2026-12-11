@@ -1,11 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { APP_ROUTES } from '../src/lib/router';
+import { APP_ROUTES, SITE_URL } from '../src/lib/router';
 import { projectsData } from '../src/data/projects';
 
-const RAW_SITE_URL =
-  process.env.VITE_SITE_URL || 'https://offibilal.vercel.app';
-const SITE_URL = RAW_SITE_URL.replace(/\/+$/, '');
+const BASE_SITE_URL = SITE_URL.replace(/\/+$/, '');
 const TODAY = new Date().toISOString().split('T')[0];
 
 interface SitemapEntry {
@@ -74,7 +72,7 @@ const xmlLines = [
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...allEntries.map(
     (entry) => `  <url>
-    <loc>${SITE_URL}${entry.path}</loc>
+    <loc>${BASE_SITE_URL}${entry.path}</loc>
     <lastmod>${TODAY}</lastmod>
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority}</priority>

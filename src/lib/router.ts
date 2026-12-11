@@ -1,3 +1,5 @@
+export const SITE_URL = 'https://muhammdbilalrasheed.online';
+
 export type PublicRoute =
   | 'home'
   | 'about'
