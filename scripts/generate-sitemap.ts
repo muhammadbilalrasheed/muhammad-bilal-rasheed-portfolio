@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { APP_ROUTES } from '../src/lib/router';
 import { projectsData } from '../src/data/projects';
 
 const RAW_SITE_URL =
@@ -13,26 +14,60 @@ interface SitemapEntry {
   priority: string;
 }
 
-const staticPages: SitemapEntry[] = [
-  { path: '/', changefreq: 'weekly', priority: '1.0' },
-  { path: '/work', changefreq: 'weekly', priority: '0.9' },
-  { path: '/about', changefreq: 'monthly', priority: '0.8' },
-  { path: '/how-i-work', changefreq: 'monthly', priority: '0.8' },
-  { path: '/quick-projects', changefreq: 'monthly', priority: '0.7' },
-];
+function isExcludedPath(routePath: string): boolean {
+  const lower = routePath.toLowerCase();
+  return (
+    lower === '/admin' ||
+    lower.startsWith('/admin/') ||
+    lower.includes('*') ||
+    lower === '/404'
+  );
+}
 
-const projectPages: SitemapEntry[] = projectsData
-  .filter((p) => (p.status || 'published') !== 'draft')
-  .map((project) => {
-    const slug = project.slug || project.id;
-    return {
-      path: `/work/${encodeURIComponent(slug)}`,
-      changefreq: 'monthly',
-      priority: project.featured ? '0.85' : '0.75',
-    };
+const publishedProjects = projectsData.filter(
+  (p) => (p.status || 'published') !== 'draft'
+);
+
+const allEntries: SitemapEntry[] = [];
+const seenPaths = new Set<string>();
+
+for (const def of APP_ROUTES) {
+  if (!def.indexable || isExcludedPath(def.path)) {
+    continue;
+  }
+
+  if (def.dynamic && def.path.includes(':slug')) {
+    for (const project of publishedProjects) {
+      const slug = project.slug || project.id;
+      const expandedPath = def.path.replace(':slug', encodeURIComponent(slug));
+      if (seenPaths.has(expandedPath) || isExcludedPath(expandedPath)) {
+        continue;
+      }
+      seenPaths.add(expandedPath);
+      allEntries.push({
+        path: expandedPath,
+        changefreq: def.changefreq || 'monthly',
+        priority: project.featured ? '0.85' : '0.75',
+      });
+    }
+    continue;
+  }
+
+  if (def.path.includes(':')) {
+    continue;
+  }
+
+  if (seenPaths.has(def.path)) {
+    continue;
+  }
+
+  seenPaths.add(def.path);
+  allEntries.push({
+    path: def.path,
+    changefreq: def.changefreq || 'monthly',
+    priority: def.priority || '0.7',
   });
-
-const allEntries = [...staticPages, ...projectPages];
+}
 
 const xmlLines = [
   '<?xml version="1.0" encoding="UTF-8"?>',
@@ -54,5 +89,5 @@ fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 fs.writeFileSync(outputPath, xmlLines.join('\n'), 'utf8');
 
 console.log(
-  `Generated ${outputPath} with ${allEntries.length} URLs (${projectPages.length} project routes).`
+  `Generated ${outputPath} with ${allEntries.length} URLs from APP_ROUTES (${publishedProjects.length} project routes).`
 );
