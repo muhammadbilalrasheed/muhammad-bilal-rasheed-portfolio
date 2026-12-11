@@ -1,282 +1,408 @@
-export interface Project {
-  id: string;
-  title: string;
-  subtitle: string;
-  category: 'Websites' | 'Apps' | 'Products' | 'Ecommerce' | 'Branding' | 'Dashboards';
-  quickType?: boolean;
-  shortDesc: string;
-  fullDesc: string;
-  gradient: string;
-  accentColor: string;
-  metrics: string[];
-  tags: string[];
-  client: string;
-  duration: string;
-  year: string;
-  industry: string;
-  servicesProvided: string[];
-  overviewP1: string;
-  overviewP2: string;
-  challengeHeading: string;
-  challengeDesc: string;
-  challengeFlex: string[];
-  challengeStay: string[];
-  deliverables: string[];
-  toolsRow: string[];
-  chapters: { title: string; desc: string }[];
-  userFlow: { user: string; system: string; marker?: string }[];
-  results: { stat: string; label: string }[];
-  takeaway: string;
-  reviewText: string;
-  reviewAuthor: string;
-  reviewRole: string;
-}
+import { Project as SharedProject } from '../types';
+
+export type Project = SharedProject;
 
 export const projectsData: Project[] = [
   {
-    id: 'sportefy',
-    title: 'Sportefy App',
-    subtitle: 'Next-gen live sports streaming & community platform for global fans.',
-    category: 'Apps',
-    shortDesc: 'Immersive real-time score tracking, live chat, and social prediction engine for millions of sports enthusiasts.',
-    fullDesc: 'Sportefy reimagines how fans engage with live sports. We designed an ultra-low latency mobile interface with real-time biometric fan sentiment tracking and interactive bracket challenges.',
+    id: 'uray',
+    slug: 'uray',
+    title: 'Uray – Beauty & Cosmetic E-Commerce Website',
+    seoTitle: 'Uray – Beauty & Cosmetic E-Commerce Website',
+    metaDescription:
+      'Uray is a modern, responsive e-commerce website for cosmetics and skincare brands — elegant storefront, product showcases and WooCommerce checkout.',
+    category: 'Ecommerce',
+    originalCategory: 'E-Commerce / Web Design',
+    featured: true,
+    order: 1,
+    status: 'published',
+    liveUrl: 'https://demoprojectforportfolio1.netlify.app',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1784552524/projects/Screenshot_2026-07-20_175618_jof2b4.png',
+    shortDesc:
+      'Uray is a clean, modern e-commerce website for cosmetics, skincare and beauty brands, with an elegant storefront, interactive product showcases and video-rich hero banners.',
+    fullDesc:
+      'Uray is a fully responsive e-commerce platform built for cosmetics, skincare and beauty brands. The storefront uses an elegant, uncluttered layout that puts products first, with interactive product showcases that let shoppers explore shades, textures and details, dynamic hero banners that highlight new collections and offers, and integrated video media that brings the brand to life. The shopping flow is designed to feel seamless from the first scroll to checkout, with clear calls to action and a layout that works beautifully on phones, tablets and desktops. Built with HTML, CSS and JavaScript on WordPress and WooCommerce, it gives store owners an easy way to manage products, orders and promotions without touching code. Uray is ideal for any beauty brand that wants an online store as polished as its products.',
+    description:
+      'Uray is a fully responsive e-commerce platform built for cosmetics, skincare and beauty brands. The storefront uses an elegant, uncluttered layout that puts products first, with interactive product showcases that let shoppers explore shades, textures and details, dynamic hero banners that highlight new collections and offers, and integrated video media that brings the brand to life. The shopping flow is designed to feel seamless from the first scroll to checkout, with clear calls to action and a layout that works beautifully on phones, tablets and desktops. Built with HTML, CSS and JavaScript on WordPress and WooCommerce, it gives store owners an easy way to manage products, orders and promotions without touching code. Uray is ideal for any beauty brand that wants an online store as polished as its products.',
+    gradient: 'from-rose-600 via-pink-700 to-neutral-900',
+    accentColor: '#EC4899',
+    tags: [
+      'Beauty E-Commerce',
+      'Cosmetics Website',
+      'WooCommerce Store',
+      'WordPress E-Commerce',
+      'Responsive Web Design',
+      'Skincare Website',
+      'Online Store Design',
+    ],
+    toolsRow: ['HTML5', 'CSS3', 'JavaScript', 'WordPress', 'WooCommerce'],
+  },
+  {
+    id: 'medcity',
+    slug: 'medcity',
+    title: 'MedCity — Healthcare Website with AI Assistant',
+    seoTitle: 'MedCity — Healthcare Website with AI Assistant',
+    metaDescription:
+      'MedCity is a modern healthcare website with doctor discovery, specialty search, online appointment booking and a custom AI assistant for patients.',
+    category: 'Websites',
+    originalCategory: 'Full Stack',
+    featured: true,
+    order: 2,
+    status: 'published',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1783767391/projects/Screenshot_2026-07-11_155555_ahsxcj.png',
+    shortDesc:
+      'MedCity is a modern healthcare website that helps patients find doctors by specialty, book appointments online and explore medical services with confidence — with a custom AI assistant to guide them.',
+    fullDesc:
+      "MedCity is a modern, high-performance healthcare website designed to make it simple for patients to connect with medical services. Visitors can discover doctors, search by specialty, and book appointments online in a few clicks, while detailed service sections explain what each clinic offers. A custom AI assistant answers common questions and guides patients to the right care, so the front desk spends less time on the phone and more time on patients. The clean interface and structured layout keep everything easy to find, whether someone is booking a first visit or checking a specialist's availability. Built as a full-stack website, MedCity is made for clinics and hospitals that want a professional online presence that builds trust, reduces no-shows and makes healthcare feel approachable.",
+    description:
+      "MedCity is a modern, high-performance healthcare website designed to make it simple for patients to connect with medical services. Visitors can discover doctors, search by specialty, and book appointments online in a few clicks, while detailed service sections explain what each clinic offers. A custom AI assistant answers common questions and guides patients to the right care, so the front desk spends less time on the phone and more time on patients. The clean interface and structured layout keep everything easy to find, whether someone is booking a first visit or checking a specialist's availability. Built as a full-stack website, MedCity is made for clinics and hospitals that want a professional online presence that builds trust, reduces no-shows and makes healthcare feel approachable.",
     gradient: 'from-emerald-600 via-teal-700 to-slate-900',
     accentColor: '#10B981',
-    metrics: ['+240% Daily Active Users', '4.9 App Store Rating', '1.2M Concurrent Streams'],
-    tags: ['Mobile App', 'UI/UX', 'React Native', 'Streaming'],
-    client: 'Sportefy Global Inc.',
-    duration: '4 Months',
-    year: '2025',
-    industry: 'Sports & Entertainment',
-    servicesProvided: ['Product Strategy', 'iOS & Android App Design', 'Design System', 'Frontend Architecture'],
-    overviewP1: 'Sportefy approached us with a challenge: modernize the live sports viewing experience for Gen-Z fans who demand real-time interactivity, instant highlight sharing, and gamified community predictions without friction.',
-    overviewP2: 'Over 4 intensive months, we conducted user interviews, mapped out complex WebSocket state flows, and built a bespoke mobile design system that scales across iOS and Android natively.',
-    challengeHeading: 'Balancing High-Density Data with Fluid Mobile Motion',
-    challengeDesc: 'Live sports scoreboards carry an immense amount of numerical and temporal data. The core challenge was keeping the UI clean and legible under bright sunlight while enabling millisecond-fast interactions during peak match moments.',
-    challengeFlex: [
-      'Scaling real-time WebSocket score feeds without battery drain',
-      'Designing a thumb-friendly video PIP mode during live matches',
-      'Unifying multi-sport data schemas into a single intuitive UI',
-      'Implementing haptic feedback triggers for match goal alerts'
+    tags: [
+      'Healthcare Website',
+      'Medical Website Design',
+      'Appointment Booking',
+      'AI Assistant',
+      'Doctor Directory',
+      'Full Stack Development',
+      'Clinic Website',
     ],
-    challengeStay: [
-      'Maintained strict 60fps animations across low-end Android devices',
-      'Preserved official league brand guidelines while introducing custom dark mode',
-      'Ensured 99.99% uptime reliability during championship finals',
-      'Adhered strictly to iOS HIG and Material Design accessibility standards'
-    ],
-    deliverables: [
-      'Figma component library with 450+ variants',
-      'React Native UI kit & component bindings',
-      'Motion guidelines & Lottie micro-interactions',
-      'Complete user journey wireframes & prototypes'
-    ],
-    toolsRow: ['Figma', 'React Native', 'TypeScript', 'Tailwind CSS', 'After Effects', 'WebSockets'],
-    chapters: [
-      { title: 'The Live Feed Redesign', desc: 'Transitioned from a clunky static table to an immersive stream-first dashboard with instant reaction pills.' },
-      { title: 'Biometric Fan Sentiment', desc: 'Introduced an interactive haptic slider allowing users to vote on match momentum in real time.' },
-      { title: 'Streamlined Onboarding', desc: 'Reduced team selection friction from 7 steps down to 2 taps with smart geo-detection.' }
-    ],
-    userFlow: [
-      { user: 'Opens app during El Clásico derby', system: 'Instantaneous stream connection & live odds banner', marker: 'Decision: Auto-select favorite team' },
-      { user: 'Taps goal reaction button', system: 'Triggered haptic vibration & floating confetti particle effect', marker: 'Decision: Send animated emote' },
-      { user: 'Joins community chat room', system: 'Assigned auto-moderated chat badge based on fan loyalty level', marker: 'Decision: Filter toxic keywords' },
-      { user: 'Checks fantasy league standings', system: 'Calculated live leaderboard score changes in real-time', marker: 'Decision: View match stats breakdown' },
-      { user: 'Subscribes to VIP push alerts', system: 'Registered APNS token for zero-latency goal notifications', marker: 'Decision: Confirm notification preferences' }
-    ],
-    results: [
-      { stat: '2.4x', label: 'Increase in Session Length' },
-      { stat: '4.9', label: 'App Store Average Rating' },
-      { stat: '0.4s', label: 'Average Stream Load Latency' }
-    ],
-    takeaway: 'By putting high-velocity engagement at the core of mobile navigation, Sportefy transformed passive viewers into passionate daily active community members.',
-    reviewText: 'Muhammad Bilal Rasheed delivered an absolute masterpiece. Our user retention doubled within 30 days of launching the new Sportefy interface.',
-    reviewAuthor: 'Liam Vance',
-    reviewRole: 'VP of Product, Sportefy'
   },
   {
-    id: 'shopl',
-    title: 'Shopl E-commerce',
-    subtitle: 'Headless multi-vendor commerce platform with lightning-fast discovery.',
+    id: 'beauten',
+    slug: 'beauten',
+    title: 'BeauTen — Beauty & Cosmetic WordPress Template',
+    seoTitle: 'BeauTen — Beauty & Cosmetic WordPress Template',
+    metaDescription:
+      'BeauTen is an elegant, responsive WordPress template for cosmetics and skincare brands, with a clean hero layout and high-converting calls to action.',
     category: 'Ecommerce',
-    shortDesc: 'Revolutionary modular shopping portal with AI-powered visual search and one-click checkout.',
-    fullDesc: 'Shopl empowers independent boutiques to launch lightning-fast storefronts. We crafted a modular design system and blazing-fast Next.js frontend that boosted conversion rates by 85%.',
-    gradient: 'from-blue-600 via-indigo-700 to-purple-900',
-    accentColor: '#3B82F6',
-    metrics: ['+85% Conversion Rate', '0.8s Page Load Speed', '$45M GMV Processed'],
-    tags: ['E-commerce', 'Next.js', 'Tailwind CSS', 'Headless CMS'],
-    client: 'Shopl Commerce Tech',
-    duration: '3 Months',
-    year: '2025',
-    industry: 'Retail & E-commerce',
-    servicesProvided: ['E-commerce UX', 'Next.js Development', 'Visual Identity', 'Checkout Flow Optimization'],
-    overviewP1: 'Shopl needed a headless commerce architecture that could serve high-end fashion boutiques with distinct aesthetic branding while maintaining blazing-fast global edge delivery.',
-    overviewP2: 'We built a tokenized design system in Figma and engineered a modular Next.js storefront equipped with AI visual search capabilities and seamless one-tap payment integrations.',
-    challengeHeading: 'Uncompromised Luxury Aesthetics Meets Extreme Performance',
-    challengeDesc: 'High-end fashion requires large, gorgeous photography. The challenge was displaying 4K product imagery instantly without causing layout shift or slow load times on mobile connections.',
-    challengeFlex: [
-      'Handling high-resolution product photography without sacrificing page speed',
-      'Creating a customizable checkout funnel for 50+ distinct brand styles',
-      'Integrating real-time inventory syncing across multiple warehouses',
-      'Implementing AI vision search for instant visual product discovery'
+    originalCategory: 'E-Commerce',
+    featured: true,
+    order: 3,
+    status: 'published',
+    liveUrl: 'https://beauten.netlify.app',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1784554006/projects/Screenshot_2026-07-20_182324_bhxvyu.png',
+    shortDesc:
+      'BeauTen is a modern, elegant WordPress template for cosmetics and skincare brands, with a clean hero layout and high-converting calls to action that turn visitors into customers.',
+    fullDesc:
+      "BeauTen is a modern and elegant web template designed for cosmetics, skincare and beauty brands that want to sell online with style. The clean hero layout puts the brand's best products and offers front and centre, while high-converting calls to action guide visitors toward browsing, trying and buying. Built on WordPress with HTML, CSS and JavaScript, the template is fully responsive, so it looks beautiful on every screen, and easy for store owners to update — change products, banners and text without writing code. Whether it is used as a full online store or a brand showcase, BeauTen gives beauty businesses a polished, professional website that feels as premium as the products it sells.",
+    description:
+      "BeauTen is a modern and elegant web template designed for cosmetics, skincare and beauty brands that want to sell online with style. The clean hero layout puts the brand's best products and offers front and centre, while high-converting calls to action guide visitors toward browsing, trying and buying. Built on WordPress with HTML, CSS and JavaScript, the template is fully responsive, so it looks beautiful on every screen, and easy for store owners to update — change products, banners and text without writing code. Whether it is used as a full online store or a brand showcase, BeauTen gives beauty businesses a polished, professional website that feels as premium as the products it sells.",
+    gradient: 'from-indigo-600 via-purple-700 to-slate-900',
+    accentColor: '#8B5CF6',
+    tags: [
+      'Beauty Website Template',
+      'Cosmetics WordPress Theme',
+      'Skincare Website',
+      'WordPress Template',
+      'E-Commerce Design',
+      'Responsive Web Design',
+      'Beauty Brand Website',
     ],
-    challengeStay: [
-      'Maintained sub-second Core Web Vitals across all mobile devices',
-      'Preserved PCI-DSS payment security compliance standards',
-      'Kept typography and grid systems rigorously aligned',
-      'Guaranteed zero downtime during major Black Friday sales events'
-    ],
-    deliverables: [
-      'Headless Next.js storefront template & API bindings',
-      'Figma tokenized design system & UI kit',
-      'Custom interactive 3D product configurator',
-      'Conversion rate optimization audit report'
-    ],
-    toolsRow: ['Figma', 'Next.js', 'Tailwind CSS', 'Shopify Storefront API', 'Vercel', 'Stripe'],
-    chapters: [
-      { title: 'Visual AI Search Bar', desc: 'Enabled customers to upload reference photos and instantly find matching apparel in inventory.' },
-      { title: 'Frictionless One-Tap Cart', desc: 'Integrated Apple Pay and Shop Pay directly into the mini-cart drawer.' },
-      { title: 'Modular Brand Themes', desc: 'Engineered CSS variable skinning allowing vendors to customize colorways instantly.' }
-    ],
-    userFlow: [
-      { user: 'Lands on boutique homepage', system: 'Preloads critical CSS & displays hero video banner instantly', marker: 'Decision: Trigger hero animation' },
-      { user: 'Uploads inspiration image', system: 'AI vision model returns top 5 matching catalog items in 0.3s', marker: 'Decision: Select matching item' },
-      { user: 'Adds item to cart & taps Apple Pay', system: 'Biometric authorization popup with zero form-filling', marker: 'Decision: Authorize biometric payment' },
-      { user: 'Receives order confirmation', system: 'Automated SMS tracking link & loyalty rewards credited', marker: 'Decision: View live tracking map' },
-      { user: 'Shares purchase on Instagram', system: 'Generates branded unboxing card with referral code', marker: 'Decision: Copy referral link' }
-    ],
-    results: [
-      { stat: '+85%', label: 'Checkout Conversion Lift' },
-      { stat: '0.8s', label: 'Average Page Load Time' },
-      { stat: '$45M', label: 'Annual Gross Merchandise Value' }
-    ],
-    takeaway: 'Speed is the ultimate conversion feature. Shopl proved that uncompromising aesthetic luxury and extreme technical performance can coexist.',
-    reviewText: 'Working with Muhammad Bilal Rasheed was a game-changer for our e-commerce scaling. Our customers constantly praise how buttery-smooth the shopping experience feels.',
-    reviewAuthor: 'Samantha Reed',
-    reviewRole: 'Co-Founder & CEO, Shopl'
+    toolsRow: ['HTML5', 'WordPress', 'JavaScript', 'CSS3'],
   },
   {
-    id: 'cofe-cloud',
-    title: 'Cofe Cloud POS',
-    subtitle: 'Modern iPad & cloud POS dashboard for specialty coffee shops & cafes.',
-    category: 'Dashboards',
-    shortDesc: 'Streamlining orders, inventory, and staff scheduling with a delightful touchscreen interface.',
-    fullDesc: 'Cofe Cloud replaces archaic cash registers with a beautiful, lightning-fast cloud POS system built for busy baristas and cafe owners.',
+    id: 'psychology-therapy-clinic',
+    slug: 'psychology-therapy-clinic',
+    title: 'Psychology & Therapy Clinic Website Design',
+    seoTitle: 'Psychology & Therapy Clinic Website Design',
+    metaDescription:
+      'A calm, professional psychology and therapy clinic website with clear services, easy appointment booking and a trust-building design.',
+    category: 'Websites',
+    originalCategory: 'Health Care Clinic',
+    featured: true,
+    order: 4,
+    status: 'published',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1779024722/projects/Screenshot_2026-05-17_183134_zxaykh.png',
+    shortDesc:
+      'A professional website for a psychology and therapy clinic, with a calm, trust-building design, clear service pages and easy appointment booking that helps visitors reach out with confidence.',
+    fullDesc:
+      'This website was designed and developed for a psychology and mental wellness clinic that needed an online presence patients could trust. The calm, uncluttered design uses soft colours, clear headings and plenty of space, so visitors feel at ease from the moment they arrive. Services are presented in plain language, with each therapy explained simply, and appointment booking is always one click away. The layout is fully responsive and easy to navigate, guiding visitors step by step toward booking a consultation. Built with HTML, CSS and JavaScript with a focus on UI/UX, the site helps the clinic look professional, build trust with new patients, and turn website visits into real appointments.',
+    description:
+      'This website was designed and developed for a psychology and mental wellness clinic that needed an online presence patients could trust. The calm, uncluttered design uses soft colours, clear headings and plenty of space, so visitors feel at ease from the moment they arrive. Services are presented in plain language, with each therapy explained simply, and appointment booking is always one click away. The layout is fully responsive and easy to navigate, guiding visitors step by step toward booking a consultation. Built with HTML, CSS and JavaScript with a focus on UI/UX, the site helps the clinic look professional, build trust with new patients, and turn website visits into real appointments.',
+    gradient: 'from-blue-600 via-cyan-700 to-slate-900',
+    accentColor: '#06B6D4',
+    tags: [
+      'Therapy Clinic Website',
+      'Psychology Website Design',
+      'Mental Health Website',
+      'UI/UX Design',
+      'Responsive Web Design',
+      'Clinic Website',
+      'Appointment Booking',
+    ],
+    toolsRow: ['UI/UX Design', 'Responsive Web Design', 'JavaScript', 'CSS3', 'HTML5'],
+  },
+  {
+    id: 'anon',
+    slug: 'anon',
+    title: 'Anon — Fashion E-Commerce Website | Shopify',
+    seoTitle: 'Anon — Fashion E-Commerce Website | Shopify',
+    metaDescription:
+      'Anon is a modern Shopify fashion store for clothing, footwear and accessories — dynamic product displays, advanced search and secure checkout.',
+    category: 'Ecommerce',
+    originalCategory: 'E-Commerce',
+    featured: true,
+    order: 5,
+    status: 'published',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1777378271/projects/Screenshot_2026-04-28_171036_snbkz5.png',
+    shortDesc:
+      'Anon is a modern fashion e-commerce website for clothing, footwear and accessories, with dynamic product displays, advanced search and filters, and a secure, easy checkout.',
+    fullDesc:
+      'Anon is a modern, feature-rich e-commerce website built for selling clothing, footwear and accessories online. Shoppers can browse dynamic product displays, narrow down choices with advanced search and filters, and check out securely in a few simple steps. The user-friendly layout keeps the focus on the products, with clear categories, helpful product details and a smooth journey from browsing to buying. Built on Shopify, the store is easy for the owner to manage — adding products, running offers and tracking orders without technical help. Anon is designed to make shopping enjoyable for customers and to help fashion retailers turn more visits into sales.',
+    description:
+      'Anon is a modern, feature-rich e-commerce website built for selling clothing, footwear and accessories online. Shoppers can browse dynamic product displays, narrow down choices with advanced search and filters, and check out securely in a few simple steps. The user-friendly layout keeps the focus on the products, with clear categories, helpful product details and a smooth journey from browsing to buying. Built on Shopify, the store is easy for the owner to manage — adding products, running offers and tracking orders without technical help. Anon is designed to make shopping enjoyable for customers and to help fashion retailers turn more visits into sales.',
     gradient: 'from-amber-600 via-orange-700 to-stone-900',
     accentColor: '#F59E0B',
-    metrics: ['-65% Order Entry Time', '99.9% Offline Reliability', '3,500+ Active Cafes'],
-    tags: ['SaaS Dashboard', 'Tablet UI', 'React', 'Cloud POS'],
-    client: 'Cofe Technologies',
-    duration: '3 Months',
-    year: '2024',
-    industry: 'Food & Beverage SaaS',
-    servicesProvided: ['Tablet UX Research', 'Dashboard Design', 'Offline-First React App', 'Iconography'],
-    overviewP1: 'Specialty coffee shops operate at a blistering pace during morning rush hours. Cofe Cloud was envisioned to eliminate the frustration of sluggish, outdated POS hardware.',
-    overviewP2: 'We conducted field research in 12 cafes, observing barista ergonomics and touch target accuracy, then engineered an iPad-first React application with local offline caching.',
-    challengeHeading: 'High-Throughput Touch UI under Pressure',
-    challengeDesc: 'Baristas work quickly, often with wet or flour-covered hands. The touchscreen interface needed massive touch targets, unambiguous state feedback, and zero hesitation.',
-    challengeFlex: [
-      'Designing high-contrast touch targets for fast-paced barista hands',
-      'Ensuring robust offline transaction syncing when internet drops',
-      'Simplifying complex inventory recipe deductions into a 1-click view',
-      'Integrating kitchen receipt printers and Bluetooth card readers'
+    tags: [
+      'Fashion E-Commerce',
+      'Shopify Store',
+      'Clothing Website',
+      'Online Fashion Store',
+      'E-Commerce Website',
+      'Product Filters',
+      'Secure Checkout',
     ],
-    challengeStay: [
-      'Retained familiar cash register muscle memory for veteran staff',
-      'Kept receipt printer hardware integrations rock solid',
-      'Maintained WCAG AAA accessibility contrast standards',
-      'Ensured sub-100ms response time on all modifier taps'
-    ],
-    deliverables: [
-      'iPad OS touch interface component kit in Figma',
-      'Cloud admin web dashboard built with React',
-      'Barista training video UI walkthrough guides',
-      'Hardware peripheral integration documentation'
-    ],
-    toolsRow: ['Figma', 'React', 'TypeScript', 'Electron', 'SQLite', 'Tailwind CSS'],
-    chapters: [
-      { title: 'The Grid Order Screen', desc: 'Customizable category tiles with smart modifiers for milk types, syrups, and extra shots.' },
-      { title: 'Offline Resilience Mode', desc: 'Local SQLite caching ensuring zero dropped orders during fiber optic outages.' },
-      { title: 'End-of-Day Z-Reports', desc: 'Visual profit margin breakdowns and labor cost percentages at a glance.' }
-    ],
-    userFlow: [
-      { user: 'Barista taps iced caramel latte', system: 'Instant modifier modal pops up with default selections', marker: 'Decision: Choose milk type' },
-      { user: 'Selects oat milk & extra shot', system: 'Price updates dynamically & item added to active table tab', marker: 'Decision: Add customer name' },
-      { user: 'Taps contactless card reader', system: 'Payment terminal connects via Bluetooth in 0.2s', marker: 'Decision: Tap contactless card' },
-      { user: 'Transaction completes', system: 'Kitchen ticket prints automatically & inventory decrements', marker: 'Decision: Start next order' },
-      { user: 'Manager opens end-of-day report', system: 'Aggregates hourly sales velocity and labor percentages', marker: 'Decision: Export CSV report' }
-    ],
-    results: [
-      { stat: '3.2s', label: 'Average Order Entry Time' },
-      { stat: '3,500+', label: 'Active Cafe Locations' },
-      { stat: '0', label: 'Lost Transactions During Outages' }
-    ],
-    takeaway: 'In high-throughput environments like specialty cafes, every millisecond saved per transaction directly translates to higher daily revenue and happier staff.',
-    reviewText: 'Muhammad Bilal Rasheed understood the chaotic reality of a busy cafe better than anyone. Our baristas learned the new POS system in 10 minutes flat.',
-    reviewAuthor: 'Tariq Al-Hashemi',
-    reviewRole: 'Founder, Cofe Cloud'
+    toolsRow: ['Shopify'],
   },
   {
-    id: 'nova-saas',
-    title: 'Nova SaaS Suite',
-    subtitle: 'Enterprise AI workflow automation and predictive business intelligence.',
-    category: 'Websites',
-    shortDesc: 'Unifying disparate enterprise data streams into actionable AI insights and automated workflows.',
-    fullDesc: 'Nova helps Fortune 500 executives automate routine data wrangling with custom AI agents and gorgeous visual analytics dashboards.',
-    gradient: 'from-purple-600 via-indigo-600 to-blue-900',
-    accentColor: '#8B5CF6',
-    metrics: ['+180% Enterprise Sales', '4.9/5 Usability Score', 'SOC2 Certified UX'],
-    tags: ['SaaS Platform', 'Design System', 'Next.js', 'AI Workflow'],
-    client: 'Nova Enterprise AI',
-    duration: '5 Months',
-    year: '2025',
-    industry: 'Enterprise AI',
-    servicesProvided: ['Enterprise UX', 'Design System', 'Marketing Website', 'Frontend Engineering'],
-    overviewP1: 'Enterprise AI platforms often suffer from overly complex interfaces that require extensive technical training. Nova partnered with us to make powerful AI agent automation as intuitive as consumer software.',
-    overviewP2: 'We established an enterprise-grade design system with role-based access control patterns and built a lightning-fast marketing portal alongside the core web application.',
-    challengeHeading: 'Democratizing Complex Neural Network Workflows',
-    challengeDesc: 'Translating multi-step AI logic into a visual node graph that both non-technical business leaders and senior data engineers could collaborate on simultaneously.',
-    challengeFlex: [
-      'Translating complex neural network outputs into clean, human-readable insights',
-      'Designing multi-tenant permission hierarchies for large corporate teams',
-      'Building a drag-and-drop workflow builder that feels effortless',
-      'Generating automated executive summary PDF reports'
+    id: 'full-page-shot',
+    slug: 'full-page-shot',
+    title: 'Full Page Shot — Free Screenshot Chrome Extension',
+    seoTitle: 'Full Page Shot — Free Screenshot Chrome Extension',
+    metaDescription:
+      'Full Page Shot is a free Chrome extension to capture, edit and export screenshots — full-page capture, area selection and PDF export, no ads.',
+    category: 'Products',
+    originalCategory: 'Chrome Extension',
+    featured: true,
+    order: 6,
+    status: 'published',
+    githubUrl: 'https://github.com/mbilalrasheed123/Full-Page-Shot-Chrome-Extension-',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1782118041/projects/dsffsfdsfdsfdsfdsf_jv4vkf.png',
+    shortDesc:
+      'Full Page Shot is a free Chrome extension that captures full-page, area and visible screenshots, with built-in editing and PDF export — no limits, no ads and no upgrades.',
+    fullDesc:
+      'Full Page Shot is a free, unrestricted browser extension for capturing, editing and exporting high-quality screenshots. It can capture a full page, a selected area or just the visible screen, and comes with custom keyboard shortcuts for fast captures. Screenshots can be edited right in the browser and exported as images or PDF, with no limits, no ads and no paid upgrades. Built with HTML, CSS and JavaScript, the extension is lightweight and easy to use, whether you are a designer grabbing a reference, a developer documenting a bug, or anyone who needs a clean screenshot in seconds. It is free for everyone, with every feature unlocked from the start.',
+    description:
+      'Full Page Shot is a free, unrestricted browser extension for capturing, editing and exporting high-quality screenshots. It can capture a full page, a selected area or just the visible screen, and comes with custom keyboard shortcuts for fast captures. Screenshots can be edited right in the browser and exported as images or PDF, with no limits, no ads and no paid upgrades. Built with HTML, CSS and JavaScript, the extension is lightweight and easy to use, whether you are a designer grabbing a reference, a developer documenting a bug, or anyone who needs a clean screenshot in seconds. It is free for everyone, with every feature unlocked from the start.',
+    gradient: 'from-stone-800 via-neutral-800 to-black',
+    accentColor: '#3B82F6',
+    tags: [
+      'Chrome Extension',
+      'Screenshot Tool',
+      'Full Page Capture',
+      'Browser Extension',
+      'Screenshot Editor',
+      'PDF Export',
+      'Free Extension',
     ],
-    challengeStay: [
-      'Enforced strict enterprise data security compliance patterns',
-      'Preserved blazing fast load times despite heavy data visualization charts',
-      'Maintained rigorous typography and spacing consistency',
-      'Ensured WCAG AA accessibility across all data tables'
-    ],
-    deliverables: [
-      'Enterprise Design System in Figma with 800+ tokens',
-      'React component library documented in Storybook',
-      'Marketing website built in Next.js with localized support',
-      'Role-based access control UI specification docs'
-    ],
-    toolsRow: ['Figma', 'Next.js', 'Tailwind CSS', 'TypeScript', 'Storybook', 'Python API'],
-    chapters: [
-      { title: 'The Visual Canvas Builder', desc: 'Drag-and-drop node editor for chaining AI prompts and database triggers.' },
-      { title: 'Executive Summary Deck', desc: 'Automated weekly PDF report generation with custom brand watermarks.' },
-      { title: 'Audit Trail Explorer', desc: 'Immutable timeline view tracking every AI decision and human override.' }
-    ],
-    userFlow: [
-      { user: 'Admin logs into Nova dashboard', system: 'Presents AI anomaly alert banner & key metric delta', marker: 'Decision: Review anomaly' },
-      { user: 'Drills down into revenue anomaly', system: 'Opens interactive scatter plot with root cause attribution', marker: 'Decision: Assign investigation ticket' },
-      { user: 'Creates automated Slack alert workflow', system: 'Saves node graph & verifies webhook endpoint instantly', marker: 'Decision: Test webhook trigger' },
-      { user: 'Exports executive report', system: 'Generates polished PDF in 2 seconds', marker: 'Decision: Email stakeholders' },
-      { user: 'Reviews user audit log', system: 'Displays chronological event stream with cryptographic verification', marker: 'Decision: Filter by user role' }
-    ],
-    results: [
-      { stat: '10x', label: 'Faster Workflow Creation' },
-      { stat: '$12M', label: 'ARR Closed in Q1 2025' },
-      { stat: '98%', label: 'Customer Satisfaction Score' }
-    ],
-    takeaway: 'Enterprise software does not have to be boring or difficult to use. Consumer-grade polish applied to enterprise workflows unlocks massive adoption.',
-    reviewText: 'Muhammad Bilal Rasheed is a rare talent who combines elite UI/UX sensibilities with rock-solid frontend engineering. Our enterprise clients are blown away.',
-    reviewAuthor: 'Dr. Aris Thorne',
-    reviewRole: 'CTO, Nova Enterprise'
+    toolsRow: ['HTML', 'CSS', 'JS'],
   },
+  {
+    id: 'dine-market',
+    slug: 'dine-market',
+    title: 'Dine Market — Streetwear Fashion E-Commerce Store',
+    seoTitle: 'Dine Market — Streetwear Fashion E-Commerce Store',
+    metaDescription:
+      'Dine Market is a modern streetwear fashion store on Shopify — engaging catalog, seamless navigation and a clean layout built to convert browsers into buyers.',
+    category: 'Ecommerce',
+    originalCategory: 'E-Commerce / Fashion & Streetwear',
+    featured: true,
+    order: 7,
+    status: 'published',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1777380145/projects/Screenshot_2026-04-28_174200_tfpega.png',
+    shortDesc:
+      'Dine Market is a modern streetwear and fashion e-commerce website with an engaging product catalog, seamless navigation and a clean layout built to turn browsers into buyers.',
+    fullDesc:
+      'Dine Market is a modern and stylish e-commerce website focused on streetwear and contemporary fashion. The engaging product catalog shows off each drop with strong visuals, while seamless navigation and a clean layout make it easy to find the right size, style or collection. Every page is designed to convert browsers into buyers, with clear product details and a straightforward path to checkout. Built on Shopify for performance and visual appeal, the store loads fast and looks great on phones, tablets and desktops. Dine Market gives fashion brands an online shop that feels as bold and modern as the clothes it sells.',
+    description:
+      'Dine Market is a modern and stylish e-commerce website focused on streetwear and contemporary fashion. The engaging product catalog shows off each drop with strong visuals, while seamless navigation and a clean layout make it easy to find the right size, style or collection. Every page is designed to convert browsers into buyers, with clear product details and a straightforward path to checkout. Built on Shopify for performance and visual appeal, the store loads fast and looks great on phones, tablets and desktops. Dine Market gives fashion brands an online shop that feels as bold and modern as the clothes it sells.',
+    gradient: 'from-indigo-600 via-purple-700 to-slate-900',
+    accentColor: '#6366F1',
+    tags: [
+      'Streetwear E-Commerce',
+      'Fashion Online Store',
+      'Shopify Store',
+      'Contemporary Fashion',
+      'E-Commerce Website',
+      'Fashion Retail',
+      'Clothing Store',
+    ],
+    toolsRow: ['Shopify'],
+  },
+  {
+    id: 'techplace',
+    slug: 'techplace',
+    title: 'TechPlace — Modern Tech Store Landing Page Design',
+    seoTitle: 'TechPlace — Modern Tech Store Landing Page Design',
+    metaDescription:
+      'TechPlace is a premium tech store landing page built with Next.js — sleek hero, featured gadgets and clear calls to action that guide visitors to buy.',
+    category: 'Ecommerce',
+    originalCategory: 'Tech Gadgets, E-Commerce',
+    featured: true,
+    order: 8,
+    status: 'published',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1777377890/projects/Screenshot_2026-04-28_170408_strcy1.png',
+    shortDesc:
+      'TechPlace is a modern, premium tech store landing page that showcases the latest gadgets with a clean, high-converting layout, featured products and clear calls to action.',
+    fullDesc:
+      'TechPlace is a modern and premium tech store landing page designed to showcase innovative products with style. A sleek hero section introduces the latest gadgets, featured product highlights show off what makes each one special, and clear call-to-action sections guide visitors toward exploring and buying. The clean, high-converting layout keeps the focus on the products, with strong visuals and simple navigation that work beautifully on any device. Built with Next.js for speed and performance, TechPlace gives tech retailers a landing page that feels fast, modern and trustworthy — and turns interest in gadgets into real orders. It is ideal for stores launching a new product range or promoting a seasonal sale.',
+    description:
+      'TechPlace is a modern and premium tech store landing page designed to showcase innovative products with style. A sleek hero section introduces the latest gadgets, featured product highlights show off what makes each one special, and clear call-to-action sections guide visitors toward exploring and buying. The clean, high-converting layout keeps the focus on the products, with strong visuals and simple navigation that work beautifully on any device. Built with Next.js for speed and performance, TechPlace gives tech retailers a landing page that feels fast, modern and trustworthy — and turns interest in gadgets into real orders. It is ideal for stores launching a new product range or promoting a seasonal sale.',
+    gradient: 'from-blue-600 via-cyan-700 to-slate-900',
+    accentColor: '#3B82F6',
+    tags: [
+      'Tech Store Website',
+      'Gadget Store Design',
+      'Next.js Website',
+      'E-Commerce Landing Page',
+      'Tech E-Commerce',
+      'Product Landing Page',
+      'Modern Web Design',
+    ],
+    toolsRow: ['Next.js'],
+  },
+  {
+    id: 'bean-scene',
+    slug: 'bean-scene',
+    title: 'Bean Scene — Coffee Shop Landing Page Design',
+    seoTitle: 'Bean Scene — Coffee Shop Landing Page Design',
+    metaDescription:
+      'Bean Scene is a warm, responsive coffee shop landing page with smooth navigation, engaging visuals and clear calls to action that bring visitors to the café.',
+    category: 'Websites',
+    originalCategory: 'Drinks',
+    featured: true,
+    order: 9,
+    status: 'published',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1777377464/projects/Screenshot_2026-04-28_165719_c4x0a7.png',
+    shortDesc:
+      'Bean Scene is a modern, responsive coffee shop landing page with a warm, inviting design, smooth navigation and clear calls to action that bring visitors through the café door.',
+    fullDesc:
+      'Bean Scene is a modern and responsive landing page designed to give a coffee shop a strong online presence. The warm, inviting design uses rich visuals and smooth navigation to capture the feeling of a good café — the smell of fresh coffee, a comfortable seat, and time to relax. Engaging sections introduce the menu and the story behind the beans, while clear calls to action encourage visitors to explore the menu and plan a visit. The page works beautifully on phones, tablets and desktops, so customers can find opening hours, the menu and directions wherever they are. Bean Scene helps a local coffee shop look professional online and turn casual browsers into regulars.',
+    description:
+      'Bean Scene is a modern and responsive landing page designed to give a coffee shop a strong online presence. The warm, inviting design uses rich visuals and smooth navigation to capture the feeling of a good café — the smell of fresh coffee, a comfortable seat, and time to relax. Engaging sections introduce the menu and the story behind the beans, while clear calls to action encourage visitors to explore the menu and plan a visit. The page works beautifully on phones, tablets and desktops, so customers can find opening hours, the menu and directions wherever they are. Bean Scene helps a local coffee shop look professional online and turn casual browsers into regulars.',
+    gradient: 'from-amber-600 via-orange-700 to-stone-900',
+    accentColor: '#D97706',
+    tags: [
+      'Coffee Shop Website',
+      'Café Landing Page',
+      'Restaurant Website Design',
+      'Responsive Landing Page',
+      'Food & Drink Website',
+      'Local Business Website',
+      'Menu Website',
+    ],
+  },
+  {
+    id: 'pizza-palette',
+    slug: 'pizza-palette',
+    title: 'Pizza Palette — Online Pizza Ordering Website',
+    seoTitle: 'Pizza Palette — Online Pizza Ordering Website',
+    metaDescription:
+      'Pizza Palette is a responsive online pizza ordering website with a dynamic menu, easy ordering flow and modern interface — browse and order a pizza.',
+    category: 'Websites',
+    originalCategory: 'Full Stack Development',
+    featured: false,
+    order: 10,
+    status: 'published',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1777379836/projects/Screenshot_2026-04-28_173531_ycift9.png',
+    shortDesc:
+      'Pizza Palette is a responsive online pizza ordering website with a dynamic menu, an easy ordering flow and a modern interface that makes it simple to browse and order a favourite pizza.',
+    fullDesc:
+      'Pizza Palette is a responsive online pizza ordering website designed to make ordering dinner simple and enjoyable. The dynamic menu shows off the full range — from Pepperoni Feast to Margherita Delight and Veggie Supreme — with clear prices and tempting photos, while the easy ordering flow takes customers from browsing to checkout in a few taps. The modern interface is clean and friendly, and it works just as well on a phone on the sofa as on a desktop. Built on WordPress, the site is easy for the restaurant to update with new pizzas, deals and opening hours. Pizza Palette gives a pizza business an online ordering experience customers will come back to.',
+    description:
+      'Pizza Palette is a responsive online pizza ordering website designed to make ordering dinner simple and enjoyable. The dynamic menu shows off the full range — from Pepperoni Feast to Margherita Delight and Veggie Supreme — with clear prices and tempting photos, while the easy ordering flow takes customers from browsing to checkout in a few taps. The modern interface is clean and friendly, and it works just as well on a phone on the sofa as on a desktop. Built on WordPress, the site is easy for the restaurant to update with new pizzas, deals and opening hours. Pizza Palette gives a pizza business an online ordering experience customers will come back to.',
+    gradient: 'from-rose-600 via-pink-700 to-neutral-900',
+    accentColor: '#EF4444',
+    tags: [
+      'Pizza Ordering Website',
+      'Food Delivery Website',
+      'Restaurant Website',
+      'WordPress Website',
+      'Online Ordering',
+      'Food Website Design',
+      'Full Stack Development',
+    ],
+    toolsRow: ['WordPress'],
+  },
+  {
+    id: 'krycha-store',
+    slug: 'krycha-store',
+    title: 'Krycha Store — Fashion E-Commerce Website',
+    seoTitle: 'Krycha Store — Fashion E-Commerce Website',
+    metaDescription:
+      'Krycha Store is a modern, responsive Shopify fashion store with dynamic product displays, easy navigation and a seamless shopping experience.',
+    category: 'Ecommerce',
+    originalCategory: 'E-Commerce',
+    featured: false,
+    order: 11,
+    status: 'published',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1777378169/projects/Screenshot_2026-04-28_170900_m1hh5z.png',
+    shortDesc:
+      'Krycha Store is a modern, responsive fashion e-commerce website with dynamic product displays, easy navigation and a seamless shopping experience for customers.',
+    fullDesc:
+      'Krycha Store is a modern and responsive e-commerce website for showcasing and selling fashion products online. The clean, user-friendly layout puts new collections front and centre, with dynamic product displays that make each item look its best. Easy navigation helps shoppers move between categories, find their size and reach checkout without friction, while the seamless shopping experience works smoothly on every device. Built on Shopify, the store is simple for the owner to manage — updating collections, adding products and running seasonal sales takes minutes. Krycha Store gives a fashion brand an online shop that is as easy to run as it is pleasant to shop in.',
+    description:
+      'Krycha Store is a modern and responsive e-commerce website for showcasing and selling fashion products online. The clean, user-friendly layout puts new collections front and centre, with dynamic product displays that make each item look its best. Easy navigation helps shoppers move between categories, find their size and reach checkout without friction, while the seamless shopping experience works smoothly on every device. Built on Shopify, the store is simple for the owner to manage — updating collections, adding products and running seasonal sales takes minutes. Krycha Store gives a fashion brand an online shop that is as easy to run as it is pleasant to shop in.',
+    gradient: 'from-stone-800 via-neutral-800 to-black',
+    accentColor: '#111111',
+    tags: [
+      'Fashion E-Commerce',
+      'Shopify Store',
+      'Online Fashion Store',
+      'Clothing Website',
+      'E-Commerce Website',
+      'Fashion Retail',
+      'Responsive Web Design',
+    ],
+    toolsRow: ['Shopify'],
+  },
+  {
+    id: 'faisalabad-speech-diagnostics',
+    slug: 'faisalabad-speech-diagnostics',
+    title: 'Faisalabad Speech Diagnostics Website Design',
+    seoTitle: 'Faisalabad Speech Diagnostics Website Design',
+    metaDescription:
+      'A modern website for Faisalabad Speech Diagnostics — clear speech therapy services, simple design and easy appointment booking for patients.',
+    category: 'Websites',
+    originalCategory: 'Full Stack Website',
+    featured: false,
+    order: 12,
+    status: 'published',
+    image:
+      'https://res.cloudinary.com/dpxc652k4/image/upload/v1777379693/projects/Screenshot_2026-04-28_181132_y0x9r4.png',
+    shortDesc:
+      'A simple, modern website for Faisalabad Speech Diagnostics, with a clear presentation of speech therapy services and easy appointment booking that helps patients reach out with confidence.',
+    fullDesc:
+      "This website was built for Faisalabad Speech Diagnostics, a speech therapy clinic that needed a simple, modern online presence. The design is clean and intuitive, presenting the clinic's services in plain language so visitors immediately understand what is offered and who it is for. A clear appointment booking flow makes it easy for patients and families to get in touch, while the calm, trustworthy layout builds confidence before the first visit. The site works smoothly on phones, tablets and desktops, so patients can find information and book wherever they are. It gives the clinic a professional home online that turns visitors into booked appointments.",
+    description:
+      "This website was built for Faisalabad Speech Diagnostics, a speech therapy clinic that needed a simple, modern online presence. The design is clean and intuitive, presenting the clinic's services in plain language so visitors immediately understand what is offered and who it is for. A clear appointment booking flow makes it easy for patients and families to get in touch, while the calm, trustworthy layout builds confidence before the first visit. The site works smoothly on phones, tablets and desktops, so patients can find information and book wherever they are. It gives the clinic a professional home online that turns visitors into booked appointments.",
+    gradient: 'from-emerald-600 via-teal-700 to-slate-900',
+    accentColor: '#10B981',
+    tags: [
+      'Speech Therapy Website',
+      'Clinic Website Design',
+      'Healthcare Website',
+      'Full Stack Development',
+      'Appointment Booking',
+      'Medical Website',
+      'Local Business Website',
+    ],
+    toolsRow: ['Vibe Coding'],
+  },
+];
+
+export const quickProjectsFallbackData: Project[] = [
   {
     id: 'quick-task-app',
     title: 'TaskPulse Quick',
@@ -287,38 +413,7 @@ export const projectsData: Project[] = [
     fullDesc: 'TaskPulse Quick is a lightweight productivity companion designed for deep work enthusiasts.',
     gradient: 'from-cyan-500 via-blue-600 to-slate-900',
     accentColor: '#06B6D4',
-    metrics: ['50k+ Downloads', '4.9 Rating'],
     tags: ['Quick Tool', 'Productivity', 'Electron'],
-    client: 'TaskPulse Labs',
-    duration: '2 Weeks',
-    year: '2025',
-    industry: 'Productivity',
-    servicesProvided: ['Quick App UI', 'Iconography'],
-    overviewP1: 'TaskPulse Quick was conceived as a weekend experiment in minimalist time-tracking widgets.',
-    overviewP2: 'We focused entirely on keyboard-first navigation and zero-friction task capture.',
-    challengeHeading: 'Zero Bloat Performance',
-    challengeDesc: 'Keeping memory footprint under 30MB while running continuous timers.',
-    challengeFlex: ['Instant global shortcut binding', 'Custom SVG timer ring animation'],
-    challengeStay: ['Native menubar translucency compliance'],
-    deliverables: ['Electron app bundle', 'Icon set', 'Landing page'],
-    toolsRow: ['Figma', 'Electron', 'React', 'Tailwind CSS'],
-    chapters: [
-      { title: 'Menubar Popover', desc: 'Instantly accessible via global hotkey.' },
-      { title: 'Ambient Soundscapes', desc: 'Built-in white noise and rain generators.' },
-      { title: 'Daily Export', desc: 'One-click Markdown summary for standups.' }
-    ],
-    userFlow: [
-      { user: 'Presses Cmd+Shift+P', system: 'Widget appears instantly', marker: 'Decision: Start 25m focus' },
-      { user: 'Completes Pomodoro session', system: 'Triggers subtle sound & break prompt', marker: 'Decision: Take 5m break' },
-      { user: 'Types completed task', system: 'Saves to local JSON store', marker: 'Decision: Check off item' },
-      { user: 'Copies daily report', system: 'Formats Markdown for Slack', marker: 'Decision: Paste to channel' },
-      { user: 'Closes popover', system: 'Runs silently in menubar', marker: 'Decision: Minimize window' }
-    ],
-    results: [{ stat: '50k+', label: 'Downloads' }, { stat: '4.9', label: 'Rating' }, { stat: '25MB', label: 'RAM Usage' }],
-    takeaway: 'Small tools often create the biggest emotional connection with users.',
-    reviewText: 'Super slick tool!',
-    reviewAuthor: 'Jane Doe',
-    reviewRole: 'Designer'
   },
   {
     id: 'quick-brand-kit',
@@ -330,38 +425,7 @@ export const projectsData: Project[] = [
     fullDesc: 'Aura Icon Kit provides high-resolution 3D assets ready for Figma and React.',
     gradient: 'from-pink-500 via-rose-600 to-slate-900',
     accentColor: '#EC4899',
-    metrics: ['10k+ Figma Dupes', 'Open Source'],
     tags: ['Branding', '3D Design', 'Figma'],
-    client: 'Aura Open Source',
-    duration: '1 Week',
-    year: '2024',
-    industry: 'Design Assets',
-    servicesProvided: ['3D Modeling', 'Brand Identity'],
-    overviewP1: 'Aura Icon Kit was designed to fill the gap for glossy, modern 3D UI assets.',
-    overviewP2: 'Rendered in Blender and structured for instant Figma component swapping.',
-    challengeHeading: 'Web-Optimized 3D Assets',
-    challengeDesc: 'Balancing visual refraction realism with lightweight file sizes.',
-    challengeFlex: ['Optimizing polygon counts for web use', 'Custom glass shader node setup'],
-    challengeStay: ['Consistent studio lighting rig across all 120 icons'],
-    deliverables: ['Figma community file', 'PNG exports', 'React SVG wrappers'],
-    toolsRow: ['Blender', 'Figma', 'Photoshop', 'Illustrator'],
-    chapters: [
-      { title: 'Refractive Shaders', desc: 'Custom glass simulation nodes.' },
-      { title: 'Figma Variants', desc: 'Organized by category and color.' },
-      { title: 'React Wrappers', desc: 'Ready-to-use npm package.' }
-    ],
-    userFlow: [
-      { user: 'Duplicates Figma community file', system: 'Instant access to all icons', marker: 'Decision: Select icon' },
-      { user: 'Copies component to project', system: 'Maintains auto-layout properties', marker: 'Decision: Change color' },
-      { user: 'Exports SVG asset', system: 'Optimizes path data', marker: 'Decision: Save file' },
-      { user: 'Imports into React codebase', system: 'Renders cleanly at any resolution', marker: 'Decision: Verify view' },
-      { user: 'Leaves community rating', system: 'Upvotes Figma resource', marker: 'Decision: Share link' }
-    ],
-    results: [{ stat: '10k+', label: 'Figma Dupes' }, { stat: '120+', label: '3D Icons' }, { stat: '5.0', label: 'Rating' }],
-    takeaway: 'Giving away great assets builds incredible brand trust and community reach.',
-    reviewText: 'Stunning icons!',
-    reviewAuthor: 'Alex Smith',
-    reviewRole: 'Developer'
   },
   {
     id: 'quick-fintech-calc',
@@ -373,81 +437,8 @@ export const projectsData: Project[] = [
     fullDesc: 'YieldCalc Pro offers real-time interactive charts for financial planning.',
     gradient: 'from-emerald-500 via-green-600 to-slate-900',
     accentColor: '#10B981',
-    metrics: ['2M+ Calculations', 'Featured on ProductHunt'],
     tags: ['Fintech', 'Widget', 'React'],
-    client: 'Yield Media',
-    duration: '3 Weeks',
-    year: '2024',
-    industry: 'Fintech',
-    servicesProvided: ['Widget Design', 'Frontend Code'],
-    overviewP1: 'YieldCalc Pro simplifies retirement math for everyday retail investors.',
-    overviewP2: 'Built as an embeddable React widget with zero external dependencies.',
-    challengeHeading: 'Real-Time Financial Modeling',
-    challengeDesc: 'Representing complex compound interest curves without blocking UI threads.',
-    challengeFlex: ['Complex tax bracket math representation', 'Smooth SVG path animation on slider change'],
-    challengeStay: ['Sub-100ms calculation re-renders'],
-    deliverables: ['Embed JavaScript script', 'React component', 'Documentation'],
-    toolsRow: ['React', 'Tailwind CSS', 'D3.js', 'Figma'],
-    chapters: [
-      { title: 'Interactive Sliders', desc: 'Instant feedback on monthly savings.' },
-      { title: 'Tax Bracket Toggle', desc: 'Pre-tax vs Roth adjustments.' },
-      { title: 'PDF Summary Export', desc: 'Downloadable retirement plan.' }
-    ],
-    userFlow: [
-      { user: 'Adjusts retirement age slider', system: 'Chart updates SVG path instantly', marker: 'Decision: Set target age' },
-      { user: 'Inputs current savings balance', system: 'Recalculates compound growth curve', marker: 'Decision: Adjust rate' },
-      { user: 'Toggles tax bracket assumption', system: 'Adjusts net take-home projections', marker: 'Decision: Compare scenarios' },
-      { user: 'Clicks export PDF report', system: 'Generates branded summary document', marker: 'Decision: Save PDF' },
-      { user: 'Embeds widget on blog', system: 'Loads iframe cleanly on external site', marker: 'Decision: Publish post' }
-    ],
-    results: [{ stat: '2M+', label: 'Calculations' }, { stat: '#1', label: 'ProductHunt of the Day' }, { stat: '99.9%', label: 'Uptime' }],
-    takeaway: 'Interactive calculators drive viral engagement and inbound leads.',
-    reviewText: 'Super useful widget.',
-    reviewAuthor: 'Mark Lee',
-    reviewRole: 'Fintech Founder'
   },
-  {
-    id: 'zenith-crypto',
-    title: 'Zenith Crypto Wallet',
-    subtitle: 'Self-custody Web3 wallet with biometric security and gas optimization.',
-    category: 'Apps',
-    shortDesc: 'Secure multi-chain cryptocurrency wallet with intuitive DeFi portfolio tracking.',
-    fullDesc: 'Zenith is a next-generation Web3 crypto wallet designed for mainstream adoption.',
-    gradient: 'from-amber-500 via-orange-600 to-slate-900',
-    accentColor: '#F59E0B',
-    metrics: ['$120M Volume Swapped', '100k Active Wallets'],
-    tags: ['Web3', 'Crypto', 'Mobile App', 'Security'],
-    client: 'Zenith Labs',
-    duration: '3 Months',
-    year: '2025',
-    industry: 'Cryptocurrency & Web3',
-    servicesProvided: ['App Design', 'Smart Contract UX'],
-    overviewP1: 'Zenith set out to remove the complexity of private key management in Web3.',
-    overviewP2: 'We designed a biometric recovery flow and simplified multi-chain asset swapping.',
-    challengeHeading: 'Simplifying Non-Custodial Web3 Security',
-    challengeDesc: 'Making cryptographic seed phrases approachable without compromising security.',
-    challengeFlex: ['Biometric keychain integration', 'Real-time gas price estimation'],
-    challengeStay: ['Strict zero-knowledge key generation standards'],
-    deliverables: ['Mobile app UI kit', 'Figma prototype', 'Security audit UX report'],
-    toolsRow: ['Figma', 'React Native', 'Ethers.js', 'Tailwind CSS'],
-    chapters: [
-      { title: 'Biometric Key Vault', desc: 'Secure hardware-backed seed phrase encryption.' },
-      { title: 'Multi-Chain Swaps', desc: 'Aggregated DEX routing in 2 taps.' },
-      { title: 'DeFi Portfolio Dashboard', desc: 'Real-time yield farming tracking.' }
-    ],
-    userFlow: [
-      { user: 'Opens Zenith Wallet app', system: 'FaceID biometric authentication prompt', marker: 'Decision: Authorize login' },
-      { user: 'Views multi-chain token balances', system: 'Fetches real-time price feeds via RPC nodes', marker: 'Decision: Select token' },
-      { user: 'Initiates token swap', system: 'Calculates optimal gas fee and route', marker: 'Decision: Confirm swap' },
-      { user: 'Transaction executes', system: 'Broadcasting hash to blockchain network', marker: 'Decision: View explorer' },
-      { user: 'Receives success notification', system: 'Updates portfolio net worth total', marker: 'Decision: Return home' }
-    ],
-    results: [{ stat: '$120M', label: 'Volume Swapped' }, { stat: '100k', label: 'Active Wallets' }, { stat: '4.9', label: 'App Rating' }],
-    takeaway: 'Great design bridges complex decentralized protocols with everyday consumer simplicity.',
-    reviewText: 'Zenith feels as smooth as Apple Pay, but for crypto.',
-    reviewAuthor: 'David Miller',
-    reviewRole: 'Web3 Investor'
-  }
 ];
 
 export const servicesTabs = [

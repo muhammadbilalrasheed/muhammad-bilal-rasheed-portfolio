@@ -7,6 +7,7 @@ import {
 import { db } from '../firebase';
 import { Project, QuickProject, Testimonial, ContactMessage } from '../types';
 import { projectsData } from '../data/projects';
+import { LEGACY_DEMO_PROJECT_IDS } from './firestore';
 
 export interface AdminDashboardData {
   stats: {
@@ -43,6 +44,9 @@ export async function fetchAdminDashboardData(): Promise<AdminDashboardData> {
     projectsSnap.value.forEach((d) => {
       projects.push({ id: d.id, ...(d.data() as Omit<Project, 'id'>) });
     });
+    if (projects.every((p) => LEGACY_DEMO_PROJECT_IDS.has(p.id))) {
+      projects = [...projectsData];
+    }
   } else {
     // Fallback to seeded data if Firestore read returns empty
     projects = [...projectsData];

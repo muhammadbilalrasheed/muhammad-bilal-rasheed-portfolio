@@ -11,6 +11,7 @@ import {
   AlertCircle,
   CheckCircle2,
 } from 'lucide-react';
+import { uploadImageToCloudinary } from '../../lib/cloudinary';
 
 interface TestimonialFormProps {
   initialData?: Testimonial | null;
@@ -45,49 +46,29 @@ export default function TestimonialForm({
   const [order, setOrder] = useState<number>(initialData?.order ?? 1);
   const [featured, setFeatured] = useState<boolean>(initialData?.featured ?? false);
 
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Handle local avatar image upload and downscale to safe Data URL for Firestore
-  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Upload avatar image directly to Cloudinary and store the returned secure_url
+  const handlePhotoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setUploadError(null);
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setUploadError('Please select a valid image file (PNG, JPG, WebP).');
-      return;
+    setIsUploadingPhoto(true);
+    try {
+      const secureUrl = await uploadImageToCloudinary(file);
+      setPhoto(secureUrl);
+    } catch (err: unknown) {
+      const msg =
+        (err as { message?: string })?.message ||
+        'Could not upload avatar image to Cloudinary.';
+      setUploadError(msg);
+    } finally {
+      setIsUploadingPhoto(false);
+      e.target.value = '';
     }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError('Image file must be under 5MB.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result as string;
-      const img = new Image();
-      img.onload = () => {
-        const maxWidth = 400;
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL('image/jpeg', 0.85);
-          setPhoto(compressed);
-        } else {
-          setPhoto(dataUrl);
-        }
-      };
-      img.onerror = () => setPhoto(dataUrl);
-      img.src = dataUrl;
-    };
-    reader.onerror = () => setUploadError('Could not read the selected image file.');
-    reader.readAsDataURL(file);
   };
 
   const validate = (): boolean => {
@@ -196,7 +177,7 @@ export default function TestimonialForm({
 
           <button
             type="submit"
-            disabled={isSaving}
+            disabled={isSaving || isUploadingPhoto}
             className="px-6 py-2.5 rounded-full bg-black hover:bg-slate-900 text-white text-xs font-bold transition-all shadow-md min-h-[44px] flex items-center gap-2.5 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[#C8F542]"
           >
             {isSaving ? (
@@ -388,18 +369,26 @@ export default function TestimonialForm({
                       id="testimonial-photo"
                       type="url"
                       value={photo}
-                      onChange={(e) => setPhoto(e.target.value)}
+                      onChange={(e) => {
+                        setUploadError(null);
+                        setPhoto(e.target.value);
+                      }}
                       placeholder="https://images.unsplash.com/photo-..."
                       className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:border-black focus:bg-white focus:ring-2 focus:ring-[#C8F542] transition-all min-h-[44px]"
                     />
                   </div>
 
-                  <label className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F4F4EE] border border-slate-200 hover:bg-slate-200/70 text-xs font-bold text-slate-900 cursor-pointer transition-colors min-h-[44px] shrink-0">
+                  <label
+                    className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F4F4EE] border border-slate-200 hover:bg-slate-200/70 text-xs font-bold text-slate-900 cursor-pointer transition-colors min-h-[44px] shrink-0 ${
+                      isUploadingPhoto ? 'opacity-60 pointer-events-none' : ''
+                    }`}
+                  >
                     <Upload className="w-4 h-4" />
-                    <span>Upload Avatar</span>
+                    <span>{isUploadingPhoto ? 'Uploading...' : 'Upload Avatar'}</span>
                     <input
                       type="file"
                       accept="image/*"
+                      disabled={isUploadingPhoto}
                       onChange={handlePhotoFileChange}
                       className="sr-only"
                     />

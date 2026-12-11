@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Project, ProjectCategory } from '../../types';
-import { ArrowLeft, ArrowRight, Trash2, Image as ImageIcon, Sparkles, AlertCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Trash2, Image as ImageIcon, Upload, Sparkles, AlertCircle } from 'lucide-react';
+import { uploadImageToCloudinary } from '../../lib/cloudinary';
 
 interface ProjectFormProps {
   initialData?: Project | null;
@@ -39,11 +40,16 @@ export default function ProjectForm({
 
   // Form states
   const [title, setTitle] = useState(initialData?.title || '');
+  const [seoTitle, setSeoTitle] = useState(initialData?.seoTitle || initialData?.title || '');
+  const [metaDescription, setMetaDescription] = useState(initialData?.metaDescription || '');
   const [slug, setSlug] = useState(initialData?.slug || initialData?.id || '');
   const [category, setCategory] = useState<ProjectCategory>(initialData?.category || 'Apps');
-  const [subtitle, setSubtitle] = useState(initialData?.subtitle || initialData?.shortDesc || '');
+  const [subtitle, setSubtitle] = useState(initialData?.subtitle || '');
+  const [shortDesc, setShortDesc] = useState(initialData?.shortDesc || initialData?.subtitle || '');
   const [fullDesc, setFullDesc] = useState(initialData?.fullDesc || initialData?.description || '');
   const [image, setImage] = useState(initialData?.image || '');
+  const [liveUrl, setLiveUrl] = useState(initialData?.liveUrl || '');
+  const [githubUrl, setGithubUrl] = useState(initialData?.githubUrl || '');
   const [gradient, setGradient] = useState(
     initialData?.gradient || 'from-emerald-600 via-teal-700 to-slate-900'
   );
@@ -57,15 +63,37 @@ export default function ProjectForm({
   // Detailed case study fields
   const [client, setClient] = useState(initialData?.client || '');
   const [duration, setDuration] = useState(initialData?.duration || '');
-  const [year, setYear] = useState(initialData?.year || new Date().getFullYear().toString());
+  const [year, setYear] = useState(initialData?.year || '');
   const [industry, setIndustry] = useState(initialData?.industry || '');
   const [deliverablesInput, setDeliverablesInput] = useState(
     (initialData?.deliverables || initialData?.servicesProvided || []).join(', ')
   );
   const [takeaway, setTakeaway] = useState(initialData?.takeaway || '');
 
-  // Validation errors
+  // Upload & validation state
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    setUploadError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingImage(true);
+    try {
+      const secureUrl = await uploadImageToCloudinary(file);
+      setImage(secureUrl);
+    } catch (err: unknown) {
+      const msg =
+        (err as { message?: string })?.message ||
+        'Could not upload image to Cloudinary.';
+      setUploadError(msg);
+    } finally {
+      setIsUploadingImage(false);
+      e.target.value = '';
+    }
+  };
 
   // Auto-generate slug when title changes (only in add mode or if slug matches old title)
   const handleTitleChange = (newTitle: string) => {
@@ -120,13 +148,18 @@ export default function ProjectForm({
 
     const projectPayload: Omit<Project, 'id'> = {
       title: title.trim(),
+      seoTitle: seoTitle.trim() || title.trim(),
+      metaDescription: metaDescription.trim() || undefined,
       slug: cleanSlug || undefined,
-      subtitle: subtitle.trim(),
-      shortDesc: subtitle.trim(),
+      subtitle: subtitle.trim() || undefined,
+      shortDesc: shortDesc.trim() || subtitle.trim(),
       fullDesc: fullDesc.trim(),
       description: fullDesc.trim(),
       category,
+      originalCategory: initialData?.originalCategory || undefined,
       image: image.trim() || undefined,
+      liveUrl: liveUrl.trim() || undefined,
+      githubUrl: githubUrl.trim() || undefined,
       gradient: gradient || undefined,
       accentColor: accentColor || '#C8F542',
       tags: parsedTags.length > 0 ? parsedTags : [category],
@@ -141,8 +174,8 @@ export default function ProjectForm({
       deliverables: parsedDeliverables,
       servicesProvided: parsedDeliverables,
       takeaway: takeaway.trim() || undefined,
-      overviewP1: initialData?.overviewP1 || fullDesc.trim(),
-      overviewP2: initialData?.overviewP2 || subtitle.trim(),
+      overviewP1: initialData?.overviewP1 || undefined,
+      overviewP2: initialData?.overviewP2 || undefined,
       challengeHeading: initialData?.challengeHeading || undefined,
       challengeDesc: initialData?.challengeDesc || undefined,
       challengeFlex: initialData?.challengeFlex || undefined,
@@ -195,7 +228,7 @@ export default function ProjectForm({
 
           <button
             type="submit"
-            disabled={isSaving}
+            disabled={isSaving || isUploadingImage}
             className="px-6 py-2.5 rounded-full bg-black hover:bg-slate-900 text-white text-xs font-bold transition-all shadow-md min-h-[44px] flex items-center gap-2.5 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[#C8F542]"
           >
             {isSaving ? (
@@ -264,7 +297,7 @@ export default function ProjectForm({
               </div>
             </div>
 
-            {/* Slug & Subtitle */}
+            {/* Slug & Short Description */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
@@ -278,7 +311,7 @@ export default function ProjectForm({
                     type="text"
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
-                    placeholder="sportefy-app"
+                    placeholder="uray"
                     className="w-full pl-7 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:border-black focus:bg-white focus:ring-2 focus:ring-[#C8F542] transition-all min-h-[44px]"
                   />
                 </div>
@@ -286,30 +319,88 @@ export default function ProjectForm({
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                  Short Subtitle
+                  SEO Title
                 </label>
                 <input
                   type="text"
-                  value={subtitle}
-                  onChange={(e) => setSubtitle(e.target.value)}
-                  placeholder="e.g. Next-gen live sports streaming platform"
+                  value={seoTitle}
+                  onChange={(e) => setSeoTitle(e.target.value)}
+                  placeholder="e.g. Uray – Beauty & Cosmetic E-Commerce Website"
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:border-black focus:bg-white focus:ring-2 focus:ring-[#C8F542] transition-all min-h-[44px]"
                 />
               </div>
             </div>
 
+            {/* Short Description */}
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                Short Description
+              </label>
+              <textarea
+                rows={2}
+                value={shortDesc}
+                onChange={(e) => setShortDesc(e.target.value)}
+                placeholder="Concise summary displayed on project cards..."
+                className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:border-black focus:bg-white focus:ring-2 focus:ring-[#C8F542] transition-all resize-y"
+              />
+            </div>
+
             {/* Full Description */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                Detailed Case Study Overview
+                Long Description / Overview
               </label>
               <textarea
                 rows={4}
                 value={fullDesc}
                 onChange={(e) => setFullDesc(e.target.value)}
-                placeholder="Comprehensive description of the challenge, solution, and delivered product value..."
+                placeholder="Comprehensive description of the project..."
                 className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:border-black focus:bg-white focus:ring-2 focus:ring-[#C8F542] transition-all resize-y min-h-[100px]"
               />
+            </div>
+
+            {/* Meta Description & External Links */}
+            <div className="space-y-4 pt-2">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                  Meta Description
+                </label>
+                <input
+                  type="text"
+                  value={metaDescription}
+                  onChange={(e) => setMetaDescription(e.target.value)}
+                  placeholder="SEO meta description (around 140-155 characters)"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:border-black focus:bg-white focus:ring-2 focus:ring-[#C8F542] transition-all min-h-[44px]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Live URL (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    value={liveUrl}
+                    onChange={(e) => setLiveUrl(e.target.value)}
+                    placeholder="https://example.com"
+                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:border-black focus:bg-white focus:ring-2 focus:ring-[#C8F542] transition-all min-h-[44px]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    GitHub URL (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    value={githubUrl}
+                    onChange={(e) => setGithubUrl(e.target.value)}
+                    placeholder="https://github.com/..."
+                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:border-black focus:bg-white focus:ring-2 focus:ring-[#C8F542] transition-all min-h-[44px]"
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -319,22 +410,71 @@ export default function ProjectForm({
               Media & Visuals
             </h3>
 
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                Image URL (Hero / Thumbnail)
+            <div className="space-y-3">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                Image URL or File Upload (Hero / Thumbnail)
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <ImageIcon className="w-4 h-4" />
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="relative flex-1">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <ImageIcon className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="url"
+                    value={image}
+                    onChange={(e) => {
+                      setUploadError(null);
+                      setImage(e.target.value);
+                    }}
+                    placeholder="https://images.unsplash.com/photo-..."
+                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:border-black focus:bg-white focus:ring-2 focus:ring-[#C8F542] transition-all min-h-[44px]"
+                  />
                 </div>
-                <input
-                  type="url"
-                  value={image}
-                  onChange={(e) => setImage(e.target.value)}
-                  placeholder="https://images.unsplash.com/photo-..."
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:outline-none focus:border-black focus:bg-white focus:ring-2 focus:ring-[#C8F542] transition-all min-h-[44px]"
-                />
+
+                <label
+                  className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F4F4EE] border border-slate-200 hover:bg-slate-200/70 text-xs font-bold text-slate-900 cursor-pointer transition-colors min-h-[44px] shrink-0 ${
+                    isUploadingImage ? 'opacity-60 pointer-events-none' : ''
+                  }`}
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>{isUploadingImage ? 'Uploading...' : 'Upload Image'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={isUploadingImage}
+                    onChange={handleImageFileChange}
+                    className="sr-only"
+                  />
+                </label>
               </div>
+
+              {uploadError && (
+                <p className="text-xs text-red-600 font-semibold flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{uploadError}</span>
+                </p>
+              )}
+
+              {image && (
+                <div className="relative h-44 w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+                  <img
+                    src={image}
+                    alt={title || 'Project cover preview'}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setImage('')}
+                    className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-black/80 text-white text-xs font-bold hover:bg-black transition-colors"
+                  >
+                    Remove Image
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Gradient Preset Selector */}

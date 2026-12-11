@@ -28,14 +28,19 @@ export interface ProjectResult {
 export interface Project {
   id: string;
   title: string;
+  seoTitle?: string;
+  metaDescription?: string;
   slug?: string;
   subtitle?: string;
   category: ProjectCategory;
+  originalCategory?: string;
   description?: string;
   shortDesc?: string;
   fullDesc?: string;
   image?: string;
   logo?: string;
+  liveUrl?: string;
+  githubUrl?: string;
   gradient?: string;
   accentColor?: string;
   stats?: string[] | ProjectResult[];

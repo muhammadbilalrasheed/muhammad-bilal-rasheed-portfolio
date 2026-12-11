@@ -18,6 +18,7 @@ import {
   createProject,
   updateProject,
   deleteProject,
+  syncRealProjectsToFirestore,
 } from '../lib/firestore';
 import ProjectForm from '../components/admin/ProjectForm';
 import ConfirmDeleteModal from '../components/admin/ConfirmDeleteModal';
@@ -68,6 +69,18 @@ export default function AdminProjects({
   const loadProjects = async () => {
     setLoading(true);
     try {
+      try {
+        const migrated = await syncRealProjectsToFirestore();
+        if (migrated) {
+          setToast({
+            type: 'success',
+            message: 'Synced the 12 real portfolio projects to Firestore.',
+          });
+        }
+      } catch (syncErr) {
+        console.warn('Skipping automatic project migration:', syncErr);
+      }
+
       const items = await getProjects();
       setProjects(items);
 

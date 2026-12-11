@@ -29,7 +29,7 @@ export default function App() {
   };
 
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('sportefy');
+  const [selectedProjectId, setSelectedProjectId] = useState<string>('uray');
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
 
   const refreshSiteSettings = useCallback(() => {

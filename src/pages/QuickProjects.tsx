@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Grid, List } from 'lucide-react';
-import { projectsData } from '../data/projects';
+import { quickProjectsFallbackData } from '../data/projects';
 import { getQuickProjects } from '../lib/firestore';
 import { QuickProject } from '../types';
 
@@ -20,7 +20,7 @@ const PROJECT_UI_IMAGES: Record<string, string> = {
   'zenith-crypto': 'https://images.unsplash.com/photo-1632505084024-f6bc3021fcce?w=1000&auto=format&fit=crop&q=80',
 };
 
-const STATIC_QUICK_FALLBACK = projectsData.filter(p => p.quickType || p.category === 'Branding' || p.category === 'Products');
+const STATIC_QUICK_FALLBACK = quickProjectsFallbackData;
 
 export default function QuickProjects({ setCurrentPage, setSelectedProjectId }: QuickProjectsProps) {
   const [quickProjects, setQuickProjects] = useState<QuickProject[]>(STATIC_QUICK_FALLBACK as unknown as QuickProject[]);

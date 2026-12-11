@@ -22,20 +22,65 @@ import {
   UserRole,
 } from '../types';
 
+import { projectsData } from '../data/projects';
+
+export const LEGACY_DEMO_PROJECT_IDS = new Set([
+  'sportefy',
+  'shopl',
+  'cofe-cloud',
+  'nova-saas',
+  'quick-task-app',
+  'quick-brand-kit',
+  'quick-fintech-calc',
+  'zenith-crypto',
+]);
+
 /**
  * Fetch all projects from Firestore database 'default', ordered by `order` ascending.
+ * If Firestore is empty or still contains only the legacy placeholder seed docs,
+ * returns the 12 real projects from projectsData.
  */
 export async function getProjects(): Promise<Project[]> {
+  let items: Project[] = [];
   try {
     const q = query(collection(db, 'projects'), orderBy('order', 'asc'));
     const snapshot = await getDocs(q);
-    return snapshot.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Project, 'id'>) }));
+    items = snapshot.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Project, 'id'>) }));
   } catch (err) {
     console.warn('Error fetching projects with orderBy, falling back to unordered fetch:', err);
     const snapshot = await getDocs(collection(db, 'projects'));
-    const items = snapshot.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Project, 'id'>) }));
-    return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    items = snapshot.docs
+      .map((d) => ({ id: d.id, ...(d.data() as Omit<Project, 'id'>) }))
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   }
+
+  if (items.length === 0 || items.every((p) => LEGACY_DEMO_PROJECT_IDS.has(p.id))) {
+    return [...projectsData];
+  }
+
+  return items;
+}
+
+/**
+ * One-time migration helper (when signed in as admin):
+ * If Firestore 'projects' still only holds legacy demo seed documents,
+ * replaces them with the 12 real projects.
+ */
+export async function syncRealProjectsToFirestore(): Promise<boolean> {
+  const snapshot = await getDocs(collection(db, 'projects'));
+  if (snapshot.empty) return false;
+
+  const onlyLegacy = snapshot.docs.every((d) => LEGACY_DEMO_PROJECT_IDS.has(d.id));
+  if (!onlyLegacy) return false;
+
+  await Promise.all(snapshot.docs.map((d) => deleteDoc(doc(db, 'projects', d.id))));
+
+  for (const proj of projectsData) {
+    const { id, ...rest } = proj;
+    await createProject(rest, id);
+  }
+
+  return true;
 }
 
 /**

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { SiteSettings, SiteSocialLink } from '../types';
 import { getSiteSettings, updateSiteSettings } from '../lib/firestore';
+import { uploadImageToCloudinary, validateImageFile } from '../lib/cloudinary';
 import Toast, { ToastMessage } from '../components/admin/Toast';
 
 interface AdminSettingsProps {
@@ -32,67 +33,56 @@ const DEFAULT_AVATAR =
 const DEFAULT_FOOTER_TEXT =
   'Professional Web Designer & Developer. Crafting high-performance digital products from Karachi & Dubai to the world.';
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB input cap
-const MAX_DATA_URL_LENGTH = 400_000; // Keep well under Firestore 1 MB document limit
+async function processSquareAvatarAndUpload(file: File): Promise<string> {
+  validateImageFile(file);
 
-async function processSquareAvatarFile(file: File): Promise<string> {
-  if (!file.type.startsWith('image/')) {
-    throw new Error('Please choose a valid image file (JPG, PNG, or WebP).');
-  }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    throw new Error('Image file must be 5 MB or smaller.');
-  }
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('Could not decode the selected image.'));
+      image.src = objectUrl;
+    });
 
-  const rawDataUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        resolve(reader.result);
-      } else {
-        reject(new Error('Could not read the selected image file.'));
-      }
-    };
-    reader.onerror = () => reject(new Error('Failed to read the selected image file.'));
-    reader.readAsDataURL(file);
-  });
-
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error('Could not decode the selected image.'));
-    image.src = rawDataUrl;
-  });
-
-  const targetSize = 400;
-  const canvas = document.createElement('canvas');
-  canvas.width = targetSize;
-  canvas.height = targetSize;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    throw new Error('Canvas image processing is unavailable in this browser.');
-  }
-
-  const naturalWidth = img.naturalWidth || img.width;
-  const naturalHeight = img.naturalHeight || img.height;
-  const minSide = Math.min(naturalWidth, naturalHeight);
-  const sx = (naturalWidth - minSide) / 2;
-  const sy = (naturalHeight - minSide) / 2;
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(0, 0, targetSize, targetSize);
-  ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
-
-  const qualities = [0.85, 0.72, 0.58, 0.45];
-  for (const q of qualities) {
-    const output = canvas.toDataURL('image/jpeg', q);
-    if (output.length <= MAX_DATA_URL_LENGTH) {
-      return output;
+    const targetSize = 400;
+    const canvas = document.createElement('canvas');
+    canvas.width = targetSize;
+    canvas.height = targetSize;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Canvas image processing is unavailable in this browser.');
     }
-  }
 
-  throw new Error(
-    'Processed image is still too large for Firestore. Please choose a smaller photo or paste an image URL.'
-  );
+    const naturalWidth = img.naturalWidth || img.width;
+    const naturalHeight = img.naturalHeight || img.height;
+    const minSide = Math.min(naturalWidth, naturalHeight);
+    const sx = (naturalWidth - minSide) / 2;
+    const sy = (naturalHeight - minSide) / 2;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, targetSize, targetSize);
+    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+
+    const croppedBlob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            resolve(blob);
+          } else {
+            reject(new Error('Could not encode cropped 400×400 avatar image.'));
+          }
+        },
+        'image/jpeg',
+        0.88
+      );
+    });
+
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'avatar';
+    return await uploadImageToCloudinary(croppedBlob, `${baseName}-400x400.jpg`);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 interface FormState {
@@ -251,17 +241,17 @@ export default function AdminSettings({
     setImageUploadError(null);
     setIsProcessingImage(true);
     try {
-      const processedDataUrl = await processSquareAvatarFile(file);
-      updateField('avatar', processedDataUrl);
+      const uploadedUrl = await processSquareAvatarAndUpload(file);
+      updateField('avatar', uploadedUrl);
       setPreviewImgError(false);
       setToast({
         type: 'success',
-        message: 'Photo cropped to 400×400 square. Click Save Settings to publish.',
+        message: 'Photo cropped to 400×400 and uploaded. Click Save Settings to publish.',
       });
     } catch (err: unknown) {
       const msg =
         (err as { message?: string })?.message ||
-        'Could not process selected image file.';
+        'Could not upload selected image file.';
       setImageUploadError(msg);
       setToast({
         type: 'error',
@@ -603,6 +593,7 @@ export default function AdminSettings({
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
+                    disabled={isProcessingImage}
                     onChange={handleAvatarFileChange}
                     className="hidden"
                     id="avatar-upload-input"
@@ -616,7 +607,7 @@ export default function AdminSettings({
                     <Upload className="w-3.5 h-3.5" />
                     <span>
                       {isProcessingImage
-                        ? 'Cropping & Optimizing...'
+                        ? 'Cropping & Uploading...'
                         : 'Upload Image File'}
                     </span>
                   </label>

@@ -168,37 +168,48 @@ export default function Hero({
 
       <div className="mt-3 sm:mt-12 marquee-container overflow-hidden pt-2 pb-3 sm:pt-6 sm:pb-8">
         <div className="animate-marquee-track">
-          {[0, 1].map((dupIndex) => (
-            <div
-              key={dupIndex}
-              aria-hidden={dupIndex === 1}
-              className="flex gap-3 sm:gap-6 pr-3 sm:pr-6 shrink-0"
-            >
-              {projects.slice(0, 4).map((p, idx) => (
-                <div
-                  key={`${dupIndex}-${p.id}`}
-                  onClick={() => { setSelectedProjectId(p.id); setCurrentPage('project-detail'); }}
-                  className={`w-[190px] min-w-[190px] sm:w-auto sm:min-w-[400px] h-[175px] sm:h-72 rounded-2xl sm:rounded-3xl relative overflow-hidden cursor-pointer group shadow-md sm:shadow-lg hover:shadow-xl hover:-translate-y-1.5 sm:hover:-translate-y-2 transition-all duration-300 ease-out shrink-0 border border-slate-200 bg-white ${
-                    idx % 2 === 0 ? '-rotate-[2.5deg]' : 'rotate-[2.5deg]'
-                  }`}
-                >
-                  <img
-                    src={
-                      HERO_MARQUEE_IMAGES[p.id] ||
-                      'https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?w=900&auto=format&fit=crop&q=80'
-                    }
-                    alt={p.title}
-                    className="w-full h-full object-cover"
-                    loading="eager"
-                  />
-                  <div className="absolute bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 w-max max-w-[calc(100%-1.25rem)] px-2.5 py-1 sm:px-4 sm:py-2 rounded-full bg-white text-slate-900 shadow-md sm:shadow-xl flex items-center gap-1.5 sm:gap-2">
-                    <span className="text-[11px] sm:text-xs font-black truncate">{p.title}</span>
-                    <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase shrink-0">{p.category}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
+          {[0, 1].map((dupIndex) => {
+            const featuredMarquee = projects
+              .filter((p) => (p.status || 'published') !== 'draft' && p.featured !== false)
+              .slice(0, 4);
+            const marqueeList = featuredMarquee.length > 0 ? featuredMarquee : projects.slice(0, 4);
+
+            return (
+              <div
+                key={dupIndex}
+                aria-hidden={dupIndex === 1}
+                className="flex gap-3 sm:gap-6 pr-3 sm:pr-6 shrink-0"
+              >
+                {marqueeList.map((p, idx) => {
+                  const shortLabel = p.title.split(/\s[–—]\s/)[0] || p.title;
+                  return (
+                    <div
+                      key={`${dupIndex}-${p.id}`}
+                      onClick={() => { setSelectedProjectId(p.id); setCurrentPage('project-detail'); }}
+                      className={`w-[190px] min-w-[190px] sm:w-auto sm:min-w-[400px] h-[175px] sm:h-72 rounded-2xl sm:rounded-3xl relative overflow-hidden cursor-pointer group shadow-md sm:shadow-lg hover:shadow-xl hover:-translate-y-1.5 sm:hover:-translate-y-2 transition-all duration-300 ease-out shrink-0 border border-slate-200 bg-white ${
+                        idx % 2 === 0 ? '-rotate-[2.5deg]' : 'rotate-[2.5deg]'
+                      }`}
+                    >
+                      <img
+                        src={
+                          p.image ||
+                          HERO_MARQUEE_IMAGES[p.id] ||
+                          'https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?w=900&auto=format&fit=crop&q=80'
+                        }
+                        alt={p.title}
+                        className="w-full h-full object-cover"
+                        loading="eager"
+                      />
+                      <div className="absolute bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 w-max max-w-[calc(100%-1.25rem)] px-2.5 py-1 sm:px-4 sm:py-2 rounded-full bg-white text-slate-900 shadow-md sm:shadow-xl flex items-center gap-1.5 sm:gap-2">
+                        <span className="text-[11px] sm:text-xs font-black truncate">{shortLabel}</span>
+                        <span className="text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase shrink-0">{p.category}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

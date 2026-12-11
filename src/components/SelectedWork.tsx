@@ -46,8 +46,12 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [visibleCards, setVisibleCards] = useState<Record<string, boolean>>({});
 
+  const featuredProjects = projects.filter(
+    (p) => (p.status || 'published') !== 'draft' && p.featured !== false
+  );
+
   useEffect(() => {
-    const displayed = projects;
+    const displayed = featuredProjects;
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,7 +85,7 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
     });
 
     return () => observer.disconnect();
-  }, [projects]);
+  }, [featuredProjects.length]);
 
   return (
     <section id="work" className="py-24 bg-[#EBEBE3] relative border-b border-slate-200/60 [background-image:radial-gradient(#d1d1c7_1px,transparent_1px)] [background-size:20px_20px]">
@@ -111,8 +115,10 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
 
         {/* Case Study Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
-          {projects.map((project, idx) => {
+          {featuredProjects.map((project, idx) => {
             const isRevealed = Boolean(visibleCards[project.id]);
+            const shortBadgeTitle = project.title.split(/\s[–—]\s/)[0] || project.title;
+            const hasMetrics = (project.metrics || []).length > 0;
             return (
               <div
                 key={project.id}
@@ -142,40 +148,46 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
 
                     {/* Top-left Case study 0X pill */}
                     <span className="absolute top-4 left-4 z-10 px-3.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-slate-900 text-xs font-bold shadow-sm">
-                      Case study 0{idx + 1}
+                      Case study {String(idx + 1).padStart(2, '0')}
                     </span>
 
                     {/* Centered Project Logo Overlay */}
                     <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none px-4">
-                      <div className="px-4 py-2.5 rounded-2xl bg-slate-950/75 backdrop-blur-md border border-white/20 shadow-2xl flex items-center gap-2.5 text-white">
+                      <div className="px-4 py-2.5 rounded-2xl bg-slate-950/75 backdrop-blur-md border border-white/20 shadow-2xl flex items-center gap-2.5 text-white max-w-full">
                         <span
                           className="w-7 h-7 rounded-lg flex items-center justify-center text-white shrink-0 shadow-sm"
-                          style={{ backgroundColor: project.accentColor }}
+                          style={{ backgroundColor: project.accentColor || '#111111' }}
                         >
                           {PROJECT_LOGO_ICONS[project.id] || <Sparkles className="w-4 h-4" />}
                         </span>
-                        <span className="text-sm sm:text-base font-extrabold tracking-tight whitespace-nowrap">
-                          {project.title}
+                        <span className="text-sm sm:text-base font-extrabold tracking-tight truncate">
+                          {shortBadgeTitle}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <span className="text-xs font-bold text-black uppercase tracking-widest block mb-2">{project.category}</span>
-                  <h4 className="text-2xl font-black text-slate-950 mb-3 group-hover:text-black transition-colors">{project.subtitle}</h4>
+                  <span className="text-xs font-bold text-black uppercase tracking-widest block mb-2">
+                    {project.originalCategory || project.category}
+                  </span>
+                  <h4 className="text-2xl font-black text-slate-950 mb-3 group-hover:text-black transition-colors">
+                    {project.subtitle || project.title}
+                  </h4>
                   <p className="text-slate-600 text-sm leading-relaxed mb-6">{project.shortDesc}</p>
                 </div>
 
                 <div>
-                  <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:grid sm:grid-cols-3 sm:gap-2 py-4 border-y border-slate-100 mb-6 bg-slate-50 rounded-xl px-4">
-                    {(project.metrics || []).map((m, mIdx) => (
-                      <div key={mIdx} className="text-center">
-                        <span className="text-xs font-bold text-slate-900 block leading-snug">{m}</span>
-                      </div>
-                    ))}
-                  </div>
+                  {hasMetrics && (
+                    <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:grid sm:grid-cols-3 sm:gap-2 py-4 border-y border-slate-100 mb-6 bg-slate-50 rounded-xl px-4">
+                      {(project.metrics || []).map((m, mIdx) => (
+                        <div key={mIdx} className="text-center">
+                          <span className="text-xs font-bold text-slate-900 block leading-snug">{m}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                     <div className="flex flex-wrap gap-1.5">
                       {(project.tags || []).slice(0, 3).map((t) => (
                         <span key={t} className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
@@ -183,7 +195,7 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
                         </span>
                       ))}
                     </div>
-                    <div className="w-10 h-10 rounded-full bg-black text-[#C8F542] flex items-center justify-center group-hover:bg-[#C8F542] group-hover:text-black transition-all">
+                    <div className="w-10 h-10 rounded-full bg-black text-[#C8F542] flex items-center justify-center group-hover:bg-[#C8F542] group-hover:text-black transition-all shrink-0">
                       <ArrowRight className="w-4 h-4" />
                     </div>
                   </div>
