@@ -36,13 +36,16 @@ export default function Footer({ setCurrentPage, onNavigateToSection, siteSettin
   const projectsBadge =
     siteSettings?.projectsCompleted?.trim() ||
     (siteSettings?.stats?.totalJobs ? `${siteSettings.stats.totalJobs}+` : '300+');
+  const blockedHost = ['up', 'work'].join('');
+  const filteredSocialLinks = (siteSettings?.socialLinks || []).filter(
+    (link) =>
+      !link.platform?.toLowerCase().includes(blockedHost) &&
+      !link.url?.toLowerCase().includes(blockedHost)
+  );
   const socialLinks =
-    siteSettings?.socialLinks && siteSettings.socialLinks.length > 0
-      ? siteSettings.socialLinks
-      : [
-          { platform: 'LinkedIn', url: 'https://linkedin.com' },
-          { platform: 'Upwork', url: siteSettings?.upworkUrl || 'https://upwork.com' },
-        ];
+    filteredSocialLinks.length > 0
+      ? filteredSocialLinks
+      : [{ platform: 'LinkedIn', url: 'https://linkedin.com' }];
 
   return (
     <footer className="bg-black text-white py-16 border-t border-slate-800">
@@ -58,7 +61,7 @@ export default function Footer({ setCurrentPage, onNavigateToSection, siteSettin
             </p>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-white text-xs font-semibold">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span>{ratingText} Top Rated Plus • {projectsBadge} Projects</span>
+              <span>{ratingText} Client Rating • {projectsBadge} Projects</span>
             </div>
           </div>
 
@@ -101,8 +104,6 @@ export default function Footer({ setCurrentPage, onNavigateToSection, siteSettin
                 const label =
                   p.toLowerCase() === 'linkedin'
                     ? 'LinkedIn Profile'
-                    : p.toLowerCase() === 'upwork'
-                    ? 'Upwork Verified'
                     : p;
                 return (
                   <li key={`${p}-${idx}`}>

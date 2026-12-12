@@ -109,7 +109,7 @@ export default function Process({ setCurrentPage }: ProcessProps) {
           ))}
         </div>
 
-        {/* Two Buttons + Top Rated Plus Badge */}
+        {/* Two Buttons + Rating Badge */}
         <div
           className={`flex flex-col items-center justify-center gap-6 mb-12 transition-all duration-700 delay-300 ease-out ${
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
@@ -117,7 +117,7 @@ export default function Process({ setCurrentPage }: ProcessProps) {
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 text-amber-900 text-xs font-bold border border-amber-200 shadow-sm">
             <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-            <span>5.0 Top Rated Plus on Upwork</span>
+            <span>5.0 Client Rating</span>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">

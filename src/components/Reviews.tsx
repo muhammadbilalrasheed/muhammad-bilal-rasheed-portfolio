@@ -215,7 +215,7 @@ export default function Reviews() {
             <span className="font-italic-serif font-normal text-white">Reviews</span>
           </h2>
           <p className="text-slate-400 text-lg">
-            Verified reviews from Upwork and direct client partnerships.
+            Verified reviews from direct client partnerships.
           </p>
         </div>
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Sparkles, ArrowRight, Star, ExternalLink } from 'lucide-react';
+import { CheckCircle2, Sparkles, ArrowRight, Star } from 'lucide-react';
 import { SiteSettings } from '../types';
 import { submitContactMessage } from '../lib/firestore';
 
@@ -23,10 +23,6 @@ export default function Contact({ siteSettings }: ContactProps) {
     'Muhammad Bilal Rasheed';
   const ratingText = siteSettings?.rating?.trim() || '5.0';
   const projectsBadge = siteSettings?.projectsCompleted?.trim() || '300+';
-  const upworkHref =
-    siteSettings?.upworkUrl?.trim() ||
-    siteSettings?.socialLinks?.find((s) => s.platform.toLowerCase() === 'upwork')?.url ||
-    'https://upwork.com';
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -153,7 +149,7 @@ export default function Contact({ siteSettings }: ContactProps) {
           <div className="text-center max-w-2xl mx-auto mb-10">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black text-[#C8F542] text-xs font-bold mb-4">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span>{ratingText} Top Rated Plus</span>
+              <span>{ratingText} Client Rating</span>
             </div>
             
             <h2 className="text-4xl sm:text-6xl font-black text-slate-950 tracking-tight mb-3">
@@ -333,18 +329,6 @@ export default function Contact({ siteSettings }: ContactProps) {
               </button>
             </form>
           )}
-
-          <div className="mt-8 text-center">
-            <a
-              href={upworkHref}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 text-xs font-bold text-black hover:underline"
-            >
-              <span>Start a project on Upwork</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
 
         </div>
 

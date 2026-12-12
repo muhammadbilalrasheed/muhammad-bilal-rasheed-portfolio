@@ -60,10 +60,6 @@ export default function Hero({
           <div className="flex items-center gap-1.5 sm:gap-3">
             {/* Mobile platform logo circles */}
             <div className="flex sm:hidden -space-x-2 items-center" aria-hidden="true">
-              {/* Green Upwork circle */}
-              <span className="w-8 h-8 rounded-full bg-[#14A800] border-2 border-[#F4F4EE] flex items-center justify-center text-white font-black text-[11px] tracking-tighter shadow-2xs">
-                Up
-              </span>
               {/* Black emblem circle */}
               <span className="w-8 h-8 rounded-full bg-black border-2 border-[#F4F4EE] flex items-center justify-center text-amber-300 shadow-2xs">
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -107,10 +103,10 @@ export default function Hero({
               ))}
             </div>
             <span className="sm:hidden text-xs font-bold text-black whitespace-nowrap">
-              {ratingText} <span className="text-slate-400 mx-0.5">•</span> Top Rated Plus
+              {ratingText} <span className="text-slate-400 mx-0.5">•</span> Client Rating
             </span>
             <span className="hidden sm:inline text-xs lg:text-lg font-bold text-slate-900 whitespace-nowrap">
-              {ratingText} Top Rated Plus
+              {ratingText} Client Rating
             </span>
           </div>
         </div>

@@ -224,9 +224,9 @@ export default function About({ siteSettings }: AboutProps) {
             <div className="mt-4">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-bold text-white mb-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#C8F542] shrink-0" />
-                <span>Top Rated Plus</span>
+                <span>Verified Rating</span>
               </div>
-              <div className="text-[11px] text-white/60">Job Success Score on Upwork</div>
+              <div className="text-[11px] text-white/60">Job Success Score</div>
             </div>
           </div>
 
@@ -272,7 +272,7 @@ export default function About({ siteSettings }: AboutProps) {
               <div className="text-xs font-semibold text-slate-600">Hours Worked</div>
             </div>
             <div className="mt-4">
-              <div className="text-[11px] font-medium text-slate-500">On Upwork</div>
+              <div className="text-[11px] font-medium text-slate-500">Tracked Hours</div>
             </div>
           </div>
         </div>

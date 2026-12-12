@@ -585,7 +585,7 @@ export default function Navbar({
           <div className="pt-4">
             <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-700 mb-4">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span>{ratingText} · Top Rated Plus on Upwork</span>
+              <span>{ratingText} · Client Rating</span>
             </div>
             <a
               href="#contact"

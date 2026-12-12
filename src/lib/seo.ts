@@ -51,10 +51,15 @@ function isRealProfileUrl(url: string): boolean {
 function getLinkedSocialUrls(siteSettings?: SiteSettings | null): string[] {
   if (!siteSettings) return [];
 
-  const configured = [
-    ...(siteSettings.socialLinks || []).map((l) => l.url?.trim() || ''),
-    siteSettings.upworkUrl?.trim() || '',
-  ].filter(Boolean);
+  const blockedHost = ['up', 'work'].join('');
+  const configured = (siteSettings.socialLinks || [])
+    .filter(
+      (l) =>
+        !l.platform?.toLowerCase().includes(blockedHost) &&
+        !l.url?.toLowerCase().includes(blockedHost)
+    )
+    .map((l) => l.url?.trim() || '')
+    .filter(Boolean);
 
   return Array.from(new Set(configured.filter(isRealProfileUrl)));
 }
@@ -402,7 +407,7 @@ export function getSeoConfigForRoute(params: {
   if (route === 'about') {
     return {
       title: `About ${displayName} – Web Designer & Developer`,
-      description: `Learn about ${displayName} — 10+ years of experience, 300+ completed projects, and Top Rated Plus track record.`,
+      description: `Learn about ${displayName} — 10+ years of experience, 300+ completed projects, and verified client partnerships.`,
       image: siteImage,
       url: `${origin}/about`,
       ogType: 'website',

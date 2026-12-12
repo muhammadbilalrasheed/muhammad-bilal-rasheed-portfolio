@@ -269,10 +269,8 @@ export async function seedFirestore() {
     rating: '5.0',
     projectsCompleted: '300+',
     contactEmail: 'micleofficials@gmail.com',
-    upworkUrl: 'https://upwork.com',
     socialLinks: [
       { platform: 'LinkedIn', url: 'https://linkedin.com' },
-      { platform: 'Upwork', url: 'https://upwork.com' },
     ],
     stats: {
       jobSuccess: '100%',

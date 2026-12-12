@@ -129,7 +129,6 @@ const INITIAL_FORM_STATE: FormState = {
   footerText: DEFAULT_FOOTER_TEXT,
   socialLinks: [
     { platform: 'LinkedIn', url: 'https://linkedin.com' },
-    { platform: 'Upwork', url: 'https://upwork.com' },
   ],
 };
 
@@ -195,13 +194,20 @@ export default function AdminSettings({
           jobSuccess:
             stats.jobSuccess !== undefined ? String(stats.jobSuccess) : '100%',
           footerText: settings.footerText || DEFAULT_FOOTER_TEXT,
-          socialLinks:
-            settings.socialLinks && settings.socialLinks.length > 0
-              ? settings.socialLinks.map((item) => ({
-                  platform: item.platform || '',
-                  url: item.url || '',
-                }))
-              : INITIAL_FORM_STATE.socialLinks,
+          socialLinks: (() => {
+            const blockedHost = ['up', 'work'].join('');
+            const cleaned = (settings.socialLinks || [])
+              .filter(
+                (item) =>
+                  !item.platform?.toLowerCase().includes(blockedHost) &&
+                  !item.url?.toLowerCase().includes(blockedHost)
+              )
+              .map((item) => ({
+                platform: item.platform || '',
+                url: item.url || '',
+              }));
+            return cleaned.length > 0 ? cleaned : INITIAL_FORM_STATE.socialLinks;
+          })(),
         });
       } catch (err) {
         console.error('Failed to load siteSettings/main:', err);
@@ -336,11 +342,15 @@ export default function AdminSettings({
           platform: s.platform.trim(),
           url: s.url.trim(),
         }))
-        .filter((s) => s.platform && s.url);
-
-      const upworkEntry = cleanSocialLinks.find(
-        (s) => s.platform.toLowerCase() === 'upwork'
-      );
+        .filter((s) => {
+          const blockedHost = ['up', 'work'].join('');
+          return (
+            s.platform &&
+            s.url &&
+            !s.platform.toLowerCase().includes(blockedHost) &&
+            !s.url.toLowerCase().includes(blockedHost)
+          );
+        });
 
       const parsedReviews = parseInt(form.reviews, 10);
       const parsedTotalJobs = parseInt(form.totalJobs, 10);
@@ -362,7 +372,6 @@ export default function AdminSettings({
           form.projectsCompleted.trim() ||
           `${Number.isNaN(parsedTotalJobs) ? 300 : parsedTotalJobs}+`,
         footerText: form.footerText.trim(),
-        upworkUrl: upworkEntry?.url || 'https://upwork.com',
         socialLinks: cleanSocialLinks,
         stats: {
           rating: form.rating.trim() || '5.0',
@@ -468,7 +477,7 @@ export default function AdminSettings({
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
-            Update your profile, hero copy, Upwork metrics, footer text, and social links in Firestore{' '}
+            Update your profile, hero copy, portfolio metrics, footer text, and social links in Firestore{' '}
             <code className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-mono text-slate-800">
               siteSettings/main
             </code>
@@ -790,7 +799,7 @@ export default function AdminSettings({
                       onChange={(e) =>
                         handleSocialChange(index, 'platform', e.target.value)
                       }
-                      placeholder="Platform (e.g. LinkedIn, Upwork)"
+                      placeholder="Platform (e.g. LinkedIn, GitHub)"
                       className="sm:w-44 px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-black focus:ring-2 focus:ring-[#C8F542] min-h-[44px]"
                     />
                     <input

@@ -348,7 +348,7 @@ async function run() {
       pathname: '/',
       projects: publishedProjects,
       jsonLd: homeJsonLd,
-      eyebrow: '300+ Projects · 5.0 Top Rated Plus',
+      eyebrow: '300+ Projects · 5.0 Client Rating',
       h1: 'Your creative partner. From idea to launch.',
       summary:
         'Muhammad Bilal Rasheed is a Web Designer & Developer designing, building, and animating digital products directly with founders and product teams.',

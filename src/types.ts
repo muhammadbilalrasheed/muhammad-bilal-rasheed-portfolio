@@ -176,7 +176,6 @@ export interface SiteSettings {
   rating: string;
   projectsCompleted: string;
   contactEmail: string;
-  upworkUrl?: string;
   socialLinks?: SiteSocialLink[];
   stats?: Record<string, string | number>;
   updatedAt?: string | number | Date;
