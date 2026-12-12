@@ -16,7 +16,7 @@ service cloud.firestore {
         data.keys().hasOnly(['name', 'email', 'service', 'services', 'budget', 'message', 'read', 'replied', 'status', 'createdAt']) &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
         isValidEmail(data.email) &&
-        data.service is string && data.service.size() <= 100 &&
+        data['service'] is string && data['service'].size() <= 100 &&
         data.services is list && data.services.size() <= 5 &&
         data.budget is string && data.budget.size() <= 50 &&
         data.message is string && data.message.size() >= 1 && data.message.size() <= 5000 &&
