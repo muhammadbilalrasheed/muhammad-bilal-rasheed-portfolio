@@ -69,6 +69,7 @@ export default function Footer({ setCurrentPage, onNavigateToSection, siteSettin
               <li><button onClick={() => setCurrentPage('all-work')} className="hover:text-[#C8F542] transition-colors">My Work</button></li>
               <li><button onClick={() => setCurrentPage('quick-projects')} className="hover:text-[#C8F542] transition-colors">Quick Projects</button></li>
               <li><button onClick={() => setCurrentPage('process')} className="hover:text-[#C8F542] transition-colors">Process & Journey</button></li>
+              <li><button onClick={() => setCurrentPage('blog')} className="hover:text-[#C8F542] transition-colors">Blog</button></li>
               <li><button onClick={() => navigateSection('services')} className="hover:text-[#C8F542] transition-colors">Services</button></li>
               <li><button onClick={() => navigateSection('reviews')} className="hover:text-[#C8F542] transition-colors">Reviews</button></li>
             </ul>

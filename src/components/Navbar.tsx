@@ -159,25 +159,25 @@ export default function Navbar({
 
   return (
     <header
-      className={`sticky top-0 lg:top-10 lg:mt-10 z-50 max-lg:py-1 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto animate-nav-in transition-colors duration-300 ${
+      className={`sticky top-0 xl:top-10 xl:mt-10 z-50 max-xl:py-1 px-4 sm:px-6 xl:px-8 max-w-7xl mx-auto animate-nav-in transition-colors duration-300 ${
         isScrolled
-          ? 'max-lg:bg-[#F4F4EE] max-lg:shadow-[0_4px_20px_rgba(17,17,17,0.08)]'
-          : 'max-lg:bg-transparent max-lg:shadow-none'
+          ? 'max-xl:bg-[#F4F4EE] max-xl:shadow-[0_4px_20px_rgba(17,17,17,0.08)]'
+          : 'max-xl:bg-transparent max-xl:shadow-none'
       }`}
     >
-      <div className="py-2 lg:py-0 flex items-center justify-between">
+      <div className="py-2 xl:py-0 flex items-center justify-between gap-3 2xl:gap-4 flex-nowrap">
         
         {/* Left: Avatar + Name (floating at top, white rounded-full pill on desktop scroll) */}
         <button
           onClick={() => { setWorkDropdownOpen(false); setCurrentPage('home'); }}
-          className={`flex items-center gap-3 text-left group shrink-0 transition-all duration-300 ${
+          className={`flex items-center gap-2.5 2xl:gap-3 text-left group shrink-0 transition-all duration-300 cursor-pointer ${
             isScrolled
-              ? 'lg:bg-white/95 lg:backdrop-blur-md lg:rounded-full lg:pl-2 lg:pr-5 lg:py-1.5 lg:border lg:border-slate-200/80 lg:shadow-[0_8px_30px_rgba(17,17,17,0.1)]'
+              ? 'xl:bg-white/95 xl:backdrop-blur-md xl:rounded-full xl:pl-1.5 2xl:pl-2 xl:pr-4 2xl:pr-5 xl:py-1 2xl:py-1.5 xl:border xl:border-slate-200/80 xl:shadow-[0_8px_30px_rgba(17,17,17,0.1)]'
               : ''
           }`}
         >
           <div className="relative shrink-0">
-            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-full overflow-hidden border-2 border-slate-200 group-hover:border-[#C8F542] transition-colors bg-slate-200">
+            <div className="w-10 h-10 2xl:w-12 2xl:h-12 rounded-full overflow-hidden border-2 border-slate-200 group-hover:border-[#C8F542] transition-colors bg-slate-200">
               {readyAvatarSrc ? (
                 <img
                   src={readyAvatarSrc}
@@ -187,32 +187,32 @@ export default function Navbar({
               ) : isAvatarPending ? (
                 <div className="w-full h-full bg-slate-200 animate-pulse" aria-hidden="true" />
               ) : (
-                <div className="w-full h-full bg-[#111111] text-[#C8F542] flex items-center justify-center text-xs lg:text-sm font-black tracking-tight">
+                <div className="w-full h-full bg-[#111111] text-[#C8F542] flex items-center justify-center text-xs 2xl:text-sm font-black tracking-tight">
                   {initials}
                 </div>
               )}
             </div>
             <span
-              className={`hidden lg:block absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[#C8F542] border-2 ${
-                isScrolled ? 'lg:border-white' : 'border-[#F4F4EE]'
+              className={`hidden xl:block absolute bottom-0 right-0 w-3 h-3 2xl:w-3.5 2xl:h-3.5 rounded-full bg-[#C8F542] border-2 ${
+                isScrolled ? 'xl:border-white' : 'border-[#F4F4EE]'
               }`}
               aria-hidden="true"
             />
           </div>
-          <div>
-            <span className="text-sm lg:text-[21px] font-extrabold lg:font-bold tracking-tight text-slate-900 block whitespace-nowrap group-hover:text-black transition-colors">
+          <div className="min-w-0">
+            <span className="text-sm xl:text-[17px] 2xl:text-[20px] font-extrabold xl:font-bold tracking-tight text-slate-900 block whitespace-nowrap truncate max-w-[190px] sm:max-w-none xl:max-w-[215px] 2xl:max-w-none group-hover:text-black transition-colors">
               {displayName}
             </span>
           </div>
         </button>
 
-        {/* Centre: Own White Rounded-Full Pill Menu + My Work Dropdown (Desktop only) */}
+        {/* Centre: Own White Rounded-Full Pill Menu + My Work Dropdown (Desktop xl+ only) */}
         <div
           ref={desktopNavRef}
-          className="hidden lg:block relative"
+          className="hidden xl:block relative shrink-0"
           onMouseLeave={!isScrolled ? scheduleCloseDropdown : undefined}
         >
-          <nav className="flex items-center bg-white/95 backdrop-blur-md rounded-full px-3 py-2 border border-slate-200/80 shadow-[0_8px_30px_rgba(17,17,17,0.08)] text-[16px] font-medium">
+          <nav className="flex items-center whitespace-nowrap bg-white/95 backdrop-blur-md rounded-full px-2 2xl:px-3 py-1.5 2xl:py-2 border border-slate-200/80 shadow-[0_8px_30px_rgba(17,17,17,0.08)] text-[14px] 2xl:text-[15.5px] font-medium">
             <button
               type="button"
               onMouseEnter={!isScrolled ? openDropdown : undefined}
@@ -224,7 +224,7 @@ export default function Navbar({
                 }
               }}
               aria-expanded={!isScrolled ? workDropdownOpen : undefined}
-              className="lg:px-3 xl:px-4 py-2 rounded-full text-slate-800 hover:text-black transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              className="xl:px-2.5 2xl:px-3.5 py-2 rounded-full text-slate-800 hover:text-black transition-colors flex items-center gap-1 whitespace-nowrap cursor-pointer"
             >
               <span>My Work</span>
               {!isScrolled && (
@@ -237,38 +237,55 @@ export default function Navbar({
             </button>
             {isScrolled && (
               <>
-                <span className="text-slate-300 px-1">•</span>
+                <span className="text-slate-300 px-0.5">•</span>
                 <button
+                  type="button"
                   onClick={() => { setCurrentPage('quick-projects'); }}
-                  className="lg:px-3 xl:px-4 py-2 rounded-full text-slate-800 hover:text-black transition-colors whitespace-nowrap"
+                  className="xl:px-2.5 2xl:px-3.5 py-2 rounded-full text-slate-800 hover:text-black transition-colors whitespace-nowrap cursor-pointer"
                 >
                   Quick Projects
                 </button>
               </>
             )}
-            <span className="text-slate-300 px-1">•</span>
+            <span className="text-slate-300 px-0.5">•</span>
             <button
+              type="button"
               onMouseEnter={() => setWorkDropdownOpen(false)}
               onClick={() => { setWorkDropdownOpen(false); navigateSection('services'); }}
-              className="lg:px-3 xl:px-4 py-2 rounded-full text-slate-800 hover:text-black transition-colors whitespace-nowrap"
+              className="xl:px-2.5 2xl:px-3.5 py-2 rounded-full text-slate-800 hover:text-black transition-colors whitespace-nowrap cursor-pointer"
             >
               Services
             </button>
-            <span className="text-slate-300 px-1">•</span>
+            <span className="text-slate-300 px-0.5">•</span>
             <button
+              type="button"
               onMouseEnter={() => setWorkDropdownOpen(false)}
               onClick={() => { setWorkDropdownOpen(false); setCurrentPage('process'); }}
-              className="lg:px-3 xl:px-4 py-2 rounded-full text-slate-800 hover:text-black transition-colors whitespace-nowrap"
+              className="xl:px-2.5 2xl:px-3.5 py-2 rounded-full text-slate-800 hover:text-black transition-colors whitespace-nowrap cursor-pointer"
             >
               Process
             </button>
-            <span className="text-slate-300 px-1">•</span>
+            <span className="text-slate-300 px-0.5">•</span>
             <button
+              type="button"
               onMouseEnter={() => setWorkDropdownOpen(false)}
               onClick={() => { setWorkDropdownOpen(false); navigateSection('reviews'); }}
-              className="lg:px-3 xl:px-4 py-2 rounded-full text-slate-800 hover:text-black transition-colors whitespace-nowrap"
+              className="xl:px-2.5 2xl:px-3.5 py-2 rounded-full text-slate-800 hover:text-black transition-colors whitespace-nowrap cursor-pointer"
             >
               Reviews
+            </button>
+            <span className="text-slate-300 px-0.5">•</span>
+            <button
+              type="button"
+              onMouseEnter={() => setWorkDropdownOpen(false)}
+              onClick={() => { setWorkDropdownOpen(false); setCurrentPage('blog'); }}
+              className={`xl:px-2.5 2xl:px-3.5 py-2 rounded-full transition-colors whitespace-nowrap cursor-pointer ${
+                currentPage === 'blog' || currentPage === 'blog-post'
+                  ? 'text-black font-semibold'
+                  : 'text-slate-800 hover:text-black'
+              }`}
+            >
+              Blog
             </button>
           </nav>
 
@@ -378,27 +395,27 @@ export default function Navbar({
           )}
         </div>
 
-        {/* Right: Separate Start A Project Black Pill (Desktop only) */}
-        <div className="hidden lg:flex items-center shrink-0">
+        {/* Right: Separate Start A Project Black Pill (Desktop xl+ only) */}
+        <div className="hidden xl:flex items-center shrink-0">
           <a
             href="#contact"
             onClick={(e) => {
               e.preventDefault();
               navigateSection('contact');
             }}
-            className="h-[60px] pl-7 pr-2 rounded-full bg-black text-white hover:bg-slate-900 font-semibold text-[18px] transition-all duration-300 shadow-[0_8px_24px_rgba(0,0,0,0.16)] inline-flex items-center gap-4 group whitespace-nowrap"
+            className="xl:h-[50px] 2xl:h-[58px] xl:pl-5 2xl:pl-6 pr-1.5 2xl:pr-2 rounded-full bg-black text-white hover:bg-slate-900 font-semibold xl:text-[15px] 2xl:text-[17px] transition-all duration-300 shadow-[0_8px_24px_rgba(0,0,0,0.16)] inline-flex items-center xl:gap-2.5 2xl:gap-3.5 group whitespace-nowrap"
           >
             <span>Start A Project</span>
-            <div className="w-11 h-11 rounded-full bg-[#C8F542] text-black flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <ArrowUpRight className="w-5 h-5 stroke-[2.25]" />
+            <div className="w-9 h-9 2xl:w-11 2xl:h-11 rounded-full bg-[#C8F542] text-black flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <ArrowUpRight className="w-4 h-4 2xl:w-5 2xl:h-5 stroke-[2.25]" />
             </div>
           </a>
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile / Tablet Menu Button (< 1280px) */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-md"
+          className="xl:hidden w-10 h-10 rounded-full bg-black text-white flex items-center justify-center shadow-md shrink-0"
           aria-label="Toggle Menu"
         >
           {mobileMenuOpen ? (
@@ -413,9 +430,9 @@ export default function Navbar({
 
       </div>
 
-      {/* Mobile Full-Screen Menu */}
+      {/* Mobile / Tablet Full-Screen Menu (< 1280px) */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-[#F4F4EE] flex flex-col justify-between px-5 pt-4 pb-8 overflow-y-auto">
+        <div className="xl:hidden fixed inset-0 z-50 bg-[#F4F4EE] flex flex-col justify-between px-5 pt-4 pb-8 overflow-y-auto">
           {/* Top Bar with Avatar + Name and Close (X) Button */}
           <div className="flex items-center justify-between py-2">
             <button
@@ -507,6 +524,14 @@ export default function Navbar({
                 onClick: () => {
                   setMobileMenuOpen(false);
                   navigateSection('reviews');
+                },
+              },
+              {
+                label: 'Blog',
+                num: '07',
+                onClick: () => {
+                  setCurrentPage('blog');
+                  setMobileMenuOpen(false);
                 },
               },
             ].map((item) => (

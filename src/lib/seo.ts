@@ -1,4 +1,4 @@
-import { Project, SiteSettings } from '../types';
+import { BlogPost, Project, SiteSettings } from '../types';
 import { AppRoute, SITE_URL } from './router';
 
 export { SITE_URL };
@@ -26,6 +26,14 @@ function getDisplayName(siteSettings?: SiteSettings | null): string {
 
 function getSiteOrigin(): string {
   return SITE_URL;
+}
+
+function resolveAbsoluteUrl(urlOrPath: string | undefined, fallbackUrl: string): string {
+  const raw = (urlOrPath || '').trim();
+  if (!raw) return fallbackUrl;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const origin = getSiteOrigin().replace(/\/+$/, '');
+  return raw.startsWith('/') ? `${origin}${raw}` : `${origin}/${raw}`;
 }
 
 function upsertMetaTag(
@@ -110,22 +118,80 @@ export function buildHomeJsonLd(
   };
 }
 
-function syncHomeJsonLd(
-  enabled: boolean,
-  projects: Project[],
+function buildBlogPostingJsonLd(
+  blogPost: BlogPost,
+  canonicalUrl: string,
+  siteImage: string,
   siteSettings?: SiteSettings | null
-): void {
+): Record<string, unknown> {
+  const origin = getSiteOrigin();
+  const authorName = blogPost.author?.trim() || getDisplayName(siteSettings);
+  const coverImage = resolveAbsoluteUrl(blogPost.coverImage, siteImage);
+  const rawDate = blogPost.publishedAt || blogPost.createdAt;
+  const parsedDate = rawDate ? new Date(rawDate as string | number | Date) : null;
+  const isoPublished =
+    parsedDate && !Number.isNaN(parsedDate.getTime())
+      ? parsedDate.toISOString()
+      : new Date().toISOString();
+
+  const rawModified = blogPost.updatedAt || rawDate;
+  const parsedModified = rawModified ? new Date(rawModified as string | number | Date) : null;
+  const isoModified =
+    parsedModified && !Number.isNaN(parsedModified.getTime())
+      ? parsedModified.toISOString()
+      : isoPublished;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: blogPost.seoTitle?.trim() || blogPost.title,
+    description: blogPost.seoDescription?.trim() || blogPost.excerpt,
+    image: coverImage,
+    datePublished: isoPublished,
+    dateModified: isoModified,
+    url: canonicalUrl,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalUrl,
+    },
+    author: {
+      '@type': 'Person',
+      name: authorName,
+      url: `${origin}/`,
+    },
+  };
+}
+
+function syncStructuredDataJsonLd(params: {
+  route: AppRoute;
+  canonicalUrl: string;
+  siteImage: string;
+  projects: Project[];
+  blogPost?: BlogPost | null;
+  siteSettings?: SiteSettings | null;
+}): void {
   if (typeof document === 'undefined') return;
   const existing = document.getElementById('structured-data-jsonld');
 
-  if (!enabled) {
+  let jsonLd: Record<string, unknown> | null = null;
+  if (params.route === 'home') {
+    jsonLd = buildHomeJsonLd(params.projects, params.siteSettings);
+  } else if (params.route === 'blog-post' && params.blogPost) {
+    jsonLd = buildBlogPostingJsonLd(
+      params.blogPost,
+      params.canonicalUrl,
+      params.siteImage,
+      params.siteSettings
+    );
+  }
+
+  if (!jsonLd) {
     if (existing) {
       existing.remove();
     }
     return;
   }
 
-  const jsonLd = buildHomeJsonLd(projects, siteSettings);
   let script = existing as HTMLScriptElement | null;
   if (!script) {
     script = document.createElement('script');
@@ -140,10 +206,11 @@ export function getSeoConfigForRoute(params: {
   route: AppRoute;
   pathname: string;
   project?: Project | null;
+  blogPost?: BlogPost | null;
   projects: Project[];
   siteSettings?: SiteSettings | null;
 }): SeoConfig {
-  const { route, pathname, project, projects, siteSettings } = params;
+  const { route, pathname, project, blogPost, projects, siteSettings } = params;
   const origin = getSiteOrigin();
   const displayName = getDisplayName(siteSettings);
   const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
@@ -161,6 +228,38 @@ export function getSeoConfigForRoute(params: {
       url: fullUrl,
       ogType: 'website',
       robots: 'noindex, nofollow',
+      siteName: displayName,
+    };
+  }
+
+  if (route === 'blog-post') {
+    if (!blogPost) {
+      return {
+        title: `Article Not Found – ${displayName}`,
+        description: `Browse articles on web design, frontend development, and technical SEO by ${displayName}.`,
+        image: siteImage,
+        url: fullUrl,
+        ogType: 'website',
+        robots: 'noindex, follow',
+        siteName: displayName,
+      };
+    }
+
+    const articleUrl = `${origin}/blog/${encodeURIComponent(blogPost.slug)}`;
+    const articleTitle = blogPost.seoTitle?.trim() || blogPost.title;
+    const articleDesc =
+      blogPost.seoDescription?.trim() ||
+      blogPost.excerpt?.trim() ||
+      `Article by ${displayName}.`;
+    const articleImage = resolveAbsoluteUrl(blogPost.coverImage, siteImage);
+
+    return {
+      title: articleTitle,
+      description: articleDesc,
+      image: articleImage,
+      url: articleUrl,
+      ogType: 'article',
+      robots: 'index, follow',
       siteName: displayName,
     };
   }
@@ -232,6 +331,18 @@ export function getSeoConfigForRoute(params: {
     };
   }
 
+  if (route === 'blog') {
+    return {
+      title: `Blog & Insights – ${displayName}`,
+      description: `Articles on web design, React & TypeScript engineering, technical SEO, AI tools, and real client case studies by ${displayName}.`,
+      image: siteImage,
+      url: `${origin}/blog`,
+      ogType: 'website',
+      robots: 'index, follow',
+      siteName: displayName,
+    };
+  }
+
   // Home ('/')
   return {
     title: `${displayName} — Web Designer & Developer`,
@@ -250,6 +361,7 @@ export function applySeoToDocument(params: {
   route: AppRoute;
   pathname: string;
   project?: Project | null;
+  blogPost?: BlogPost | null;
   projects: Project[];
   siteSettings?: SiteSettings | null;
 }): void {
@@ -276,6 +388,12 @@ export function applySeoToDocument(params: {
   upsertMetaTag('name', 'twitter:description', config.description);
   upsertMetaTag('name', 'twitter:image', config.image);
 
-  // JSON-LD structured data (Person + ItemList) on the home page
-  syncHomeJsonLd(params.route === 'home', params.projects, params.siteSettings);
+  syncStructuredDataJsonLd({
+    route: params.route,
+    canonicalUrl: config.url,
+    siteImage: config.image,
+    projects: params.projects,
+    blogPost: params.blogPost,
+    siteSettings: params.siteSettings,
+  });
 }

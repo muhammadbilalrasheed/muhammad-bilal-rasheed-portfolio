@@ -6,11 +6,13 @@ import AllWork from './pages/AllWork';
 import QuickProjects from './pages/QuickProjects';
 import HowIWork from './pages/HowIWork';
 import ProjectDetail from './pages/ProjectDetail';
+import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
 import AdminPortal from './pages/AdminPortal';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import { getProjects, getQuickProjects, getSiteSettings } from './lib/firestore';
 import { projectsData, quickProjectsFallbackData } from './data/projects';
-import { Project, SiteSettings } from './types';
+import { BlogPost as BlogPostModel, Project, SiteSettings } from './types';
 import {
   AppRoute,
   PublicRoute,
@@ -32,6 +34,10 @@ export default function App() {
     initialParsed.projectSlug || 'uray'
   );
   const selectedProjectIdRef = useRef<string>(initialParsed.projectSlug || 'uray');
+  const [selectedBlogSlug, setSelectedBlogSlug] = useState<string>(
+    initialParsed.blogSlug || ''
+  );
+  const selectedBlogSlugRef = useRef<string>(initialParsed.blogSlug || '');
 
   const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
   const [siteSettingsLoaded, setSiteSettingsLoaded] = useState<boolean>(false);
@@ -41,6 +47,8 @@ export default function App() {
   );
   const [resolvedDetailProject, setResolvedDetailProject] =
     useState<Project | null>(null);
+  const [resolvedBlogPost, setResolvedBlogPost] =
+    useState<BlogPostModel | null>(null);
 
   const inAppHistoryCountRef = useRef<number>(0);
   const pendingSectionRef = useRef<string | null>(
@@ -101,6 +109,11 @@ export default function App() {
         selectedProjectIdRef.current = parsed.projectSlug;
         setSelectedProjectId(parsed.projectSlug);
       }
+      if (parsed.route === 'blog-post' && parsed.blogSlug) {
+        selectedBlogSlugRef.current = parsed.blogSlug;
+        setSelectedBlogSlug(parsed.blogSlug);
+        setResolvedBlogPost(null);
+      }
       if (parsed.route === 'about') {
         pendingSectionRef.current = 'about';
       }
@@ -148,7 +161,7 @@ export default function App() {
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [route, selectedProjectId]);
+  }, [route, selectedProjectId, selectedBlogSlug]);
 
   const resolveProjectSlug = useCallback(
     (idOrSlug: string): string => {
@@ -174,12 +187,28 @@ export default function App() {
     [resolveProjectSlug, pushAppUrl]
   );
 
+  const handleSelectBlogSlug = useCallback(
+    (slug: string) => {
+      const cleanSlug = decodeURIComponent(slug || '').trim();
+      if (!cleanSlug) return;
+      selectedBlogSlugRef.current = cleanSlug;
+      setSelectedBlogSlug(cleanSlug);
+      setResolvedBlogPost(null);
+      pushAppUrl(getPathForPublicRoute('blog-post', cleanSlug));
+      setRoute('blog-post');
+    },
+    [pushAppUrl]
+  );
+
   const handleNavigatePublic = useCallback(
     (page: PublicRoute) => {
-      const targetPath = getPathForPublicRoute(
-        page,
-        page === 'project-detail' ? selectedProjectIdRef.current : undefined
-      );
+      const targetSlug =
+        page === 'project-detail'
+          ? selectedProjectIdRef.current
+          : page === 'blog-post'
+            ? selectedBlogSlugRef.current
+            : undefined;
+      const targetPath = getPathForPublicRoute(page, targetSlug);
       if (page === 'about') {
         pendingSectionRef.current = 'about';
       }
@@ -253,10 +282,11 @@ export default function App() {
       route,
       pathname,
       project: activeProject,
+      blogPost: route === 'blog-post' ? resolvedBlogPost : null,
       projects,
       siteSettings,
     });
-  }, [route, activeProject, projects, siteSettings]);
+  }, [route, activeProject, resolvedBlogPost, projects, siteSettings]);
 
   const isHomeView = route === 'home' || route === 'about';
 
@@ -304,6 +334,19 @@ export default function App() {
 
             {route === 'process' && (
               <HowIWork setCurrentPage={handleNavigatePublic} />
+            )}
+
+            {route === 'blog' && <Blog onSelectPost={handleSelectBlogSlug} />}
+
+            {route === 'blog-post' && (
+              <BlogPost
+                slug={selectedBlogSlug}
+                setCurrentPage={handleNavigatePublic}
+                onSelectPost={handleSelectBlogSlug}
+                onNavigateToSection={handleNavigateToSection}
+                siteSettings={siteSettings}
+                onResolvedPost={setResolvedBlogPost}
+              />
             )}
 
             {route === 'project-detail' && (

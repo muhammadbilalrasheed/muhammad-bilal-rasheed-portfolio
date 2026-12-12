@@ -5,6 +5,7 @@ import {
   Zap,
   Quote,
   Layers,
+  FileText,
   HelpCircle,
   Sliders,
   Users,
@@ -19,6 +20,7 @@ export type AdminTab =
   | 'dashboard'
   | 'projects'
   | 'quick-projects'
+  | 'blog'
   | 'testimonials'
   | 'services'
   | 'faq'
@@ -49,6 +51,7 @@ export default function AdminSidebar({
     { id: 'dashboard' as AdminTab, label: 'Dashboard', icon: LayoutDashboard },
     { id: 'projects' as AdminTab, label: 'Projects', icon: FolderKanban },
     { id: 'quick-projects' as AdminTab, label: 'Quick Projects', icon: Zap },
+    { id: 'blog' as AdminTab, label: 'Blog Posts', icon: FileText },
     { id: 'testimonials' as AdminTab, label: 'Testimonials', icon: Quote },
     { id: 'services' as AdminTab, label: 'Services', icon: Layers },
     { id: 'faq' as AdminTab, label: 'FAQ', icon: HelpCircle },

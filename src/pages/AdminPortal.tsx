@@ -4,6 +4,7 @@ import AdminLayout from '../components/admin/AdminLayout';
 import AdminDashboard from './AdminDashboard';
 import AdminProjects from './AdminProjects';
 import AdminQuickProjects from './AdminQuickProjects';
+import AdminBlogPosts from './AdminBlogPosts';
 import AdminTestimonials from './AdminTestimonials';
 import AdminServices from './AdminServices';
 import AdminFaqs from './AdminFaqs';
@@ -24,6 +25,7 @@ interface AdminPortalProps {
     | 'dashboard'
     | 'projects'
     | 'quick-projects'
+    | 'blog'
     | 'testimonials'
     | 'services'
     | 'faq'
@@ -36,6 +38,7 @@ const tabTitles: Record<AdminTab, string> = {
   dashboard: 'Dashboard',
   projects: 'Projects',
   'quick-projects': 'Quick Projects',
+  blog: 'Blog Posts',
   testimonials: 'Testimonials',
   services: 'Services',
   faq: 'FAQ',
@@ -75,6 +78,9 @@ export default function AdminPortal({
       if (path.includes('/admin/quick-projects')) {
         return 'quick-projects';
       }
+      if (path.includes('/admin/blog')) {
+        return 'blog';
+      }
       if (path.includes('/admin/projects')) {
         return 'projects';
       }
@@ -86,6 +92,7 @@ export default function AdminPortal({
     if (initialMode === 'services') return 'services';
     if (initialMode === 'testimonials') return 'testimonials';
     if (initialMode === 'quick-projects') return 'quick-projects';
+    if (initialMode === 'blog') return 'blog';
     return initialMode === 'projects' ? 'projects' : 'dashboard';
   });
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
@@ -111,6 +118,8 @@ export default function AdminPortal({
         setCurrentTab('testimonials');
       } else if (path.includes('/admin/quick-projects')) {
         setCurrentTab('quick-projects');
+      } else if (path.includes('/admin/blog')) {
+        setCurrentTab('blog');
       } else if (path.includes('/admin/projects')) {
         setCurrentTab('projects');
       } else if (path === '/admin' || path === '/admin/') {
@@ -182,6 +191,10 @@ export default function AdminPortal({
     } else if (tab === 'quick-projects') {
       if (!window.location.pathname.toLowerCase().includes('/admin/quick-projects')) {
         window.history.pushState(null, '', '/admin/quick-projects');
+      }
+    } else if (tab === 'blog') {
+      if (!window.location.pathname.toLowerCase().includes('/admin/blog')) {
+        window.history.pushState(null, '', '/admin/blog');
       }
     } else if (tab === 'projects') {
       if (!window.location.pathname.toLowerCase().includes('/admin/projects')) {
@@ -258,6 +271,8 @@ export default function AdminPortal({
         />
       ) : currentTab === 'quick-projects' ? (
         <AdminQuickProjects onViewLiveSite={onNavigateHome} />
+      ) : currentTab === 'blog' ? (
+        <AdminBlogPosts onViewLiveSite={onNavigateHome} />
       ) : currentTab === 'testimonials' ? (
         <AdminTestimonials onViewLiveSite={onNavigateHome} />
       ) : currentTab === 'services' ? (

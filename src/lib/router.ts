@@ -6,6 +6,8 @@ export type PublicRoute =
   | 'all-work'
   | 'quick-projects'
   | 'process'
+  | 'blog'
+  | 'blog-post'
   | 'project-detail';
 
 export type AppRoute = PublicRoute | 'admin' | 'admin-login';
@@ -66,6 +68,21 @@ export const APP_ROUTES: RouteDefinition[] = [
     priority: '0.7',
   },
   {
+    route: 'blog',
+    path: '/blog',
+    indexable: true,
+    changefreq: 'weekly',
+    priority: '0.9',
+  },
+  {
+    route: 'blog-post',
+    path: '/blog/:slug',
+    dynamic: true,
+    indexable: true,
+    changefreq: 'monthly',
+    priority: '0.8',
+  },
+  {
     route: 'project-detail',
     path: '/work/:slug',
     dynamic: true,
@@ -90,6 +107,7 @@ export const APP_ROUTES: RouteDefinition[] = [
 export interface ParsedRoute {
   route: AppRoute;
   projectSlug?: string;
+  blogSlug?: string;
 }
 
 export function normalizePathname(pathname: string): string {
@@ -124,6 +142,9 @@ export function parseAppRoute(pathname: string): ParsedRoute {
       const slug = decodeURIComponent(path.slice(basePrefix.length))
         .split('/')[0]
         .trim();
+      if (def.route === 'blog-post') {
+        return slug ? { route: 'blog-post', blogSlug: slug } : { route: 'blog' };
+      }
       if (slug) {
         return { route: def.route, projectSlug: slug };
       }
@@ -144,13 +165,14 @@ export function parseAppRoute(pathname: string): ParsedRoute {
   return { route: 'home' };
 }
 
-export function getPathForPublicRoute(page: PublicRoute, projectSlug?: string): string {
+export function getPathForPublicRoute(page: PublicRoute, slug?: string): string {
   const def = APP_ROUTES.find((r) => r.route === page);
   if (!def) return '/';
   if (def.dynamic && def.path.includes(':slug')) {
-    return projectSlug
-      ? def.path.replace(':slug', encodeURIComponent(projectSlug))
-      : '/work';
+    if (slug) {
+      return def.path.replace(':slug', encodeURIComponent(slug));
+    }
+    return page === 'blog-post' ? '/blog' : '/work';
   }
   return def.path;
 }

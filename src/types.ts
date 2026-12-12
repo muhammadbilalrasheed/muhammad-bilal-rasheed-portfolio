@@ -214,3 +214,33 @@ export interface AppUser {
   lastLoginAt?: string | number | Date;
   updatedAt?: string | number | Date;
 }
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  category: string;
+  tags: string[];
+  coverImage: string;
+  content: string;
+  featured?: boolean;
+  status: 'published' | 'draft';
+  seoTitle?: string;
+  seoDescription?: string;
+  publishedAt?: string | number | Date;
+  createdAt?: string | number | Date;
+  updatedAt?: string | number | Date;
+  readingTime?: number;
+  views?: number;
+  author?: string;
+}
+
+export interface NewsletterSubscriber {
+  id?: string;
+  email: string;
+  source?: string;
+  status?: 'active' | 'unsubscribed';
+  createdAt: string | number | Date;
+}
+
