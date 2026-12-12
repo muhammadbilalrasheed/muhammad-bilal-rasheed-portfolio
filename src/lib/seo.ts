@@ -2,8 +2,7 @@ import { BlogPost, Project, SiteSettings } from '../types';
 import { AppRoute, SITE_URL } from './router';
 
 export { SITE_URL };
-export const DEFAULT_OG_IMAGE =
-  'https://res.cloudinary.com/dpxc652k4/image/upload/v1784552524/projects/Screenshot_2026-07-20_175618_jof2b4.png';
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export interface SeoConfig {
   title: string;
@@ -36,6 +35,19 @@ function resolveAbsoluteUrl(urlOrPath: string | undefined, fallbackUrl: string):
   return raw.startsWith('/') ? `${origin}${raw}` : `${origin}/${raw}`;
 }
 
+function getLinkedSocialUrls(siteSettings?: SiteSettings | null): string[] {
+  const configured = (siteSettings?.socialLinks || [])
+    .map((l) => l.url?.trim())
+    .filter((u): u is string => Boolean(u));
+
+  const urls =
+    configured.length > 0
+      ? configured
+      : ['https://linkedin.com', siteSettings?.upworkUrl?.trim() || 'https://upwork.com'];
+
+  return Array.from(new Set(urls.filter((u) => /^https?:\/\//i.test(u))));
+}
+
 function upsertMetaTag(
   attrName: 'name' | 'property',
   attrValue: string,
@@ -64,38 +76,20 @@ function upsertCanonicalLink(url: string): void {
   link.setAttribute('href', url);
 }
 
-export function buildHomeJsonLd(
+export function buildWorkItemListNode(
   projects: Project[],
-  siteSettings?: SiteSettings | null
+  displayName: string,
+  origin: string
 ): Record<string, unknown> {
-  const origin = getSiteOrigin();
-  const displayName = getDisplayName(siteSettings);
-  const avatar = siteSettings?.avatar?.trim() || undefined;
-  const socialUrls = (siteSettings?.socialLinks || [])
-    .map((l) => l.url?.trim())
-    .filter(Boolean);
-
   const publishedProjects = projects.filter(
     (p) => (p.status || 'published') !== 'draft'
   );
 
-  const personNode: Record<string, unknown> = {
-    '@type': 'Person',
-    '@id': `${origin}/#person`,
-    name: displayName,
-    url: `${origin}/`,
-    jobTitle: siteSettings?.title?.trim() || 'Web Designer & Developer',
-    description:
-      siteSettings?.bio?.trim() ||
-      'Web designer and developer partnering directly with founders and product teams to design, build, and launch digital products.',
-    ...(avatar ? { image: avatar } : {}),
-    ...(socialUrls.length > 0 ? { sameAs: socialUrls } : {}),
-  };
-
-  const itemListNode: Record<string, unknown> = {
+  return {
     '@type': 'ItemList',
     '@id': `${origin}/#portfolio`,
     name: `Selected Work & Portfolio Projects — ${displayName}`,
+    url: `${origin}/work`,
     numberOfItems: publishedProjects.length,
     itemListElement: publishedProjects.map((project, index) => {
       const slug = project.slug || project.id;
@@ -111,14 +105,65 @@ export function buildHomeJsonLd(
       };
     }),
   };
+}
+
+export function buildHomeJsonLd(
+  projects: Project[],
+  siteSettings?: SiteSettings | null
+): Record<string, unknown> {
+  const origin = getSiteOrigin();
+  const displayName = getDisplayName(siteSettings);
+  const personImage = siteSettings?.avatar?.trim() || DEFAULT_OG_IMAGE;
+  const socialUrls = getLinkedSocialUrls(siteSettings);
+
+  const personNode: Record<string, unknown> = {
+    '@type': 'Person',
+    '@id': `${origin}/#person`,
+    name: displayName,
+    url: `${origin}/`,
+    jobTitle: siteSettings?.title?.trim() || 'Web Designer & Developer',
+    description:
+      siteSettings?.bio?.trim() ||
+      'Web designer and developer partnering directly with founders and product teams to design, build, and launch digital products.',
+    image: personImage,
+    ...(socialUrls.length > 0 ? { sameAs: socialUrls } : {}),
+  };
+
+  const websiteNode: Record<string, unknown> = {
+    '@type': 'WebSite',
+    '@id': `${origin}/#website`,
+    url: `${origin}/`,
+    name: `${displayName} — Web Designer & Developer`,
+    description:
+      siteSettings?.tagline?.trim() ||
+      'Professional Web Designer & Developer. I design, build, and animate digital experiences from idea to launch.',
+    inLanguage: 'en',
+    publisher: {
+      '@id': `${origin}/#person`,
+    },
+  };
+
+  const itemListNode = buildWorkItemListNode(projects, displayName, origin);
 
   return {
     '@context': 'https://schema.org',
-    '@graph': [personNode, itemListNode],
+    '@graph': [websiteNode, personNode, itemListNode],
   };
 }
 
-function buildBlogPostingJsonLd(
+export function buildWorkJsonLd(
+  projects: Project[],
+  siteSettings?: SiteSettings | null
+): Record<string, unknown> {
+  const origin = getSiteOrigin();
+  const displayName = getDisplayName(siteSettings);
+  return {
+    '@context': 'https://schema.org',
+    ...buildWorkItemListNode(projects, displayName, origin),
+  };
+}
+
+export function buildBlogPostingJsonLd(
   blogPost: BlogPost,
   canonicalUrl: string,
   siteImage: string,
@@ -174,8 +219,10 @@ function syncStructuredDataJsonLd(params: {
   const existing = document.getElementById('structured-data-jsonld');
 
   let jsonLd: Record<string, unknown> | null = null;
-  if (params.route === 'home') {
+  if (params.route === 'home' || params.route === 'about') {
     jsonLd = buildHomeJsonLd(params.projects, params.siteSettings);
+  } else if (params.route === 'all-work') {
+    jsonLd = buildWorkJsonLd(params.projects, params.siteSettings);
   } else if (params.route === 'blog-post' && params.blogPost) {
     jsonLd = buildBlogPostingJsonLd(
       params.blogPost,
@@ -210,15 +257,12 @@ export function getSeoConfigForRoute(params: {
   projects: Project[];
   siteSettings?: SiteSettings | null;
 }): SeoConfig {
-  const { route, pathname, project, blogPost, projects, siteSettings } = params;
+  const { route, pathname, project, blogPost, siteSettings } = params;
   const origin = getSiteOrigin();
   const displayName = getDisplayName(siteSettings);
   const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
-  const fullUrl = `${origin}${cleanPath}`;
-  const siteImage =
-    siteSettings?.avatar?.trim() ||
-    projects.find((p) => p.image)?.image ||
-    DEFAULT_OG_IMAGE;
+  const fullUrl = `${origin}${cleanPath === '/index.html' ? '/' : cleanPath}`;
+  const siteImage = DEFAULT_OG_IMAGE;
 
   if (route === 'admin' || route === 'admin-login') {
     return {
@@ -228,6 +272,18 @@ export function getSeoConfigForRoute(params: {
       url: fullUrl,
       ogType: 'website',
       robots: 'noindex, nofollow',
+      siteName: displayName,
+    };
+  }
+
+  if (route === 'not-found') {
+    return {
+      title: `Page Not Found (404) – ${displayName}`,
+      description: `The requested page could not be found on ${displayName}’s portfolio.`,
+      image: siteImage,
+      url: fullUrl,
+      ogType: 'website',
+      robots: 'noindex, follow',
       siteName: displayName,
     };
   }
@@ -264,19 +320,32 @@ export function getSeoConfigForRoute(params: {
     };
   }
 
-  if (route === 'project-detail' && project) {
+  if (route === 'project-detail') {
+    if (!project) {
+      return {
+        title: `Project Not Found – ${displayName}`,
+        description: `Explore selected web design, product UI, and engineering case studies by ${displayName}.`,
+        image: siteImage,
+        url: fullUrl,
+        ogType: 'website',
+        robots: 'noindex, follow',
+        siteName: displayName,
+      };
+    }
+    const slug = project.slug || project.id;
+    const projectUrl = `${origin}/work/${encodeURIComponent(slug)}`;
     const projectTitle = project.seoTitle?.trim() || project.title;
     const projectDesc =
       project.metaDescription?.trim() ||
       project.shortDesc?.trim() ||
       project.fullDesc?.trim() ||
       `Project showcase by ${displayName}.`;
-    const projectImg = project.image?.trim() || siteImage;
+    const projectImg = resolveAbsoluteUrl(project.image, siteImage);
     return {
       title: projectTitle,
       description: projectDesc,
       image: projectImg,
-      url: fullUrl,
+      url: projectUrl,
       ogType: 'article',
       robots: 'index, follow',
       siteName: displayName,
@@ -287,8 +356,8 @@ export function getSeoConfigForRoute(params: {
     return {
       title: `All Work & Case Studies – ${displayName}`,
       description: `Browse websites, e-commerce stores, and digital products designed and built by ${displayName}.`,
-      image: projects.find((p) => p.image)?.image || siteImage,
-      url: fullUrl,
+      image: siteImage,
+      url: `${origin}/work`,
       ogType: 'website',
       robots: 'index, follow',
       siteName: displayName,
@@ -300,7 +369,7 @@ export function getSeoConfigForRoute(params: {
       title: `Quick Projects & Tools – ${displayName}`,
       description: `Explore standalone tools, interactive UI widgets, and rapid product builds by ${displayName}.`,
       image: siteImage,
-      url: fullUrl,
+      url: `${origin}/quick-projects`,
       ogType: 'website',
       robots: 'index, follow',
       siteName: displayName,
@@ -312,7 +381,7 @@ export function getSeoConfigForRoute(params: {
       title: `How I Work – 7-Step Process | ${displayName}`,
       description: `Discover ${displayName}’s 7-step collaborative design and development workflow from discovery to launch.`,
       image: siteImage,
-      url: fullUrl,
+      url: `${origin}/how-i-work`,
       ogType: 'website',
       robots: 'index, follow',
       siteName: displayName,
@@ -324,7 +393,7 @@ export function getSeoConfigForRoute(params: {
       title: `About ${displayName} – Web Designer & Developer`,
       description: `Learn about ${displayName} — 10+ years of experience, 300+ completed projects, and Top Rated Plus track record.`,
       image: siteImage,
-      url: fullUrl,
+      url: `${origin}/about`,
       ogType: 'website',
       robots: 'index, follow',
       siteName: displayName,
@@ -350,7 +419,7 @@ export function getSeoConfigForRoute(params: {
       siteSettings?.tagline?.trim() ||
       'Professional Web Designer & Developer. I design, build, and animate digital experiences from idea to launch.',
     image: siteImage,
-    url: fullUrl,
+    url: `${origin}/`,
     ogType: 'website',
     robots: 'index, follow',
     siteName: displayName,

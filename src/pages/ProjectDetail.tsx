@@ -11,7 +11,7 @@ interface ProjectDetailProps {
   setSelectedProjectId: (id: string) => void;
   onBack?: () => void;
   onNavigateToSection?: (sectionId: string) => void;
-  onResolvedProject?: (project: Project) => void;
+  onResolvedProject?: (project: Project | null) => void;
 }
 
 const PROJECT_UI_IMAGES: Record<string, string> = {
@@ -80,12 +80,14 @@ export default function ProjectDetail({
 
   const currentIndex = displayProjects.findIndex(matchProject);
   const matchedQuick = currentIndex === -1 ? publishedQuick.find(matchProject) : undefined;
+  const isMatched = currentIndex >= 0 || Boolean(matchedQuick);
   const projectNumber = currentIndex >= 0 ? currentIndex + 1 : 1;
-  const currentProject =
-    (currentIndex >= 0 ? displayProjects[currentIndex] : matchedQuick) || displayProjects[0];
+  const currentProject = isMatched
+    ? (currentIndex >= 0 ? displayProjects[currentIndex] : matchedQuick) || null
+    : null;
 
   useEffect(() => {
-    if (!loading && currentProject && onResolvedProject) {
+    if (!loading && onResolvedProject) {
       onResolvedProject(currentProject);
     }
   }, [loading, currentProject, onResolvedProject]);
@@ -101,6 +103,37 @@ export default function ProjectDetail({
           <div className="h-5 w-full bg-[#E4DFD3] rounded-full mb-3" />
           <div className="h-5 w-5/6 bg-[#E4DFD3] rounded-full" />
         </div>
+      </main>
+    );
+  }
+
+  if (!currentProject) {
+    return (
+      <main className="py-16 sm:py-24 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200 text-center shadow-xs">
+          <h1 className="text-3xl sm:text-4xl font-black text-[#111111] tracking-tight mb-3">
+            Project Not Found
+          </h1>
+          <p className="text-base text-slate-600 leading-relaxed max-w-md mx-auto mb-8">
+            No case study matched that URL. Browse the portfolio archive to explore completed client work.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setCurrentPage('all-work')}
+              className="min-h-[44px] px-6 py-3 rounded-full bg-[#111111] text-white text-sm font-bold hover:bg-[#C8F542] hover:text-[#111111] transition-colors cursor-pointer"
+            >
+              Browse All Work
+            </button>
+            <button
+              type="button"
+              onClick={() => setCurrentPage('home')}
+              className="min-h-[44px] px-6 py-3 rounded-full bg-[#F4F4EE] border border-slate-200 text-[#111111] text-sm font-bold hover:bg-[#C8F542] transition-colors cursor-pointer"
+            >
+              Back to Home
+            </button>
+          </div>
+        </section>
       </main>
     );
   }
@@ -218,6 +251,9 @@ export default function ProjectDetail({
             'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop&q=80'
           }
           alt={currentProject.title}
+          width={1200}
+          height={625}
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/30 pointer-events-none" />
@@ -452,6 +488,9 @@ export default function ProjectDetail({
                   <img
                     src={p.image}
                     alt={p.title}
+                    width={600}
+                    height={320}
+                    decoding="async"
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     loading="lazy"
                   />

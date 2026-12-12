@@ -213,10 +213,10 @@ Every meaningful view—home, work archive, individual case studies, blog index,
 Create one centralized SEO helper that updates \`document.title\`, \`meta[name="description"]\`, \`link[rel="canonical"]\`, Open Graph properties, and Twitter Card tags whenever the active route or resolved item changes. Lock your canonical production origin into a single constant so \`sitemap.xml\`, canonical tags, and \`og:url\` can never drift apart.
 
 \`\`\`html
-<link rel="canonical" href="https://muhammdbilalrasheed.online/blog" />
+<link rel="canonical" href="https://muhammadbilalrasheed.online/blog" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Blog & Insights" />
-<meta property="og:url" content="https://muhammdbilalrasheed.online/blog" />
+<meta property="og:url" content="https://muhammadbilalrasheed.online/blog" />
 \`\`\`
 
 ### 3. Single Heading Hierarchy
@@ -686,7 +686,7 @@ On each blog article URL, a \`BlogPosting\` JSON-LD block clarifies the article 
   "author": {
     "@type": "Person",
     "name": "Muhammad Bilal Rasheed",
-    "url": "https://muhammdbilalrasheed.online/"
+    "url": "https://muhammadbilalrasheed.online/"
   }
 }
 \`\`\`

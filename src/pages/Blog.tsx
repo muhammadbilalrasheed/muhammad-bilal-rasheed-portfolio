@@ -59,7 +59,10 @@ function BlogCoverImage({ src, alt, category, className = '' }: BlogCoverImagePr
     <img
       src={src}
       alt={alt}
+      width={1200}
+      height={675}
       loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={`w-full h-full object-cover ${className}`}

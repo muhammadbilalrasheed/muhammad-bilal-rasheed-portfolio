@@ -132,6 +132,9 @@ export default function QuickProjects({ setCurrentPage, setSelectedProjectId }: 
                     'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1000&auto=format&fit=crop&q=80'
                   }
                   alt={project.title}
+                  width={800}
+                  height={500}
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   loading="lazy"
                 />

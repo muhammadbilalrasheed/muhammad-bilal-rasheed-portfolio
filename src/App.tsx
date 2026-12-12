@@ -1,15 +1,7 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
-import AllWork from './pages/AllWork';
-import QuickProjects from './pages/QuickProjects';
-import HowIWork from './pages/HowIWork';
-import ProjectDetail from './pages/ProjectDetail';
-import Blog from './pages/Blog';
-import BlogPost from './pages/BlogPost';
-import AdminPortal from './pages/AdminPortal';
-import { AdminAuthProvider } from './context/AdminAuthContext';
 import { getProjects, getQuickProjects, getSiteSettings } from './lib/firestore';
 import { projectsData, quickProjectsFallbackData } from './data/projects';
 import { BlogPost as BlogPostModel, Project, SiteSettings } from './types';
@@ -21,6 +13,28 @@ import {
 } from './lib/router';
 import { applySeoToDocument } from './lib/seo';
 
+const AllWork = lazy(() => import('./pages/AllWork'));
+const QuickProjects = lazy(() => import('./pages/QuickProjects'));
+const HowIWork = lazy(() => import('./pages/HowIWork'));
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
+const Blog = lazy(() => import('./pages/Blog'));
+const BlogPost = lazy(() => import('./pages/BlogPost'));
+const AdminPortal = lazy(() => import('./pages/AdminPortal'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+
+function PageRouteFallback() {
+  return (
+    <main className="py-16 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" aria-busy="true">
+      <div className="animate-pulse space-y-6">
+        <div className="h-5 w-36 rounded-full bg-[#E4DFD3]" />
+        <div className="h-12 w-3/4 max-w-xl rounded-2xl bg-[#E4DFD3]" />
+        <div className="h-6 w-1/2 max-w-md rounded-xl bg-[#E4DFD3]" />
+        <div className="aspect-[16/9] w-full rounded-3xl bg-[#E4DFD3]" />
+      </div>
+    </main>
+  );
+}
+
 export default function App() {
   const initialParsed = useMemo(() => {
     if (typeof window !== 'undefined') {
@@ -30,6 +44,9 @@ export default function App() {
   }, []);
 
   const [route, setRoute] = useState<AppRoute>(initialParsed.route);
+  const [currentPathname, setCurrentPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
     initialParsed.projectSlug || 'uray'
   );
@@ -46,7 +63,7 @@ export default function App() {
     quickProjectsFallbackData
   );
   const [resolvedDetailProject, setResolvedDetailProject] =
-    useState<Project | null>(null);
+    useState<Project | null | undefined>(undefined);
   const [resolvedBlogPost, setResolvedBlogPost] =
     useState<BlogPostModel | null>(null);
 
@@ -92,6 +109,7 @@ export default function App() {
 
   const pushAppUrl = useCallback((targetPath: string, replace = false) => {
     if (typeof window === 'undefined') return;
+    setCurrentPathname(targetPath);
     if (window.location.pathname === targetPath) return;
     if (replace) {
       window.history.replaceState({ inApp: true }, '', targetPath);
@@ -105,9 +123,11 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const parsed = parseAppRoute(window.location.pathname);
+      setCurrentPathname(window.location.pathname);
       if (parsed.projectSlug) {
         selectedProjectIdRef.current = parsed.projectSlug;
         setSelectedProjectId(parsed.projectSlug);
+        setResolvedDetailProject(undefined);
       }
       if (parsed.route === 'blog-post' && parsed.blogSlug) {
         selectedBlogSlugRef.current = parsed.blogSlug;
@@ -181,6 +201,7 @@ export default function App() {
       const slug = resolveProjectSlug(idOrSlug);
       selectedProjectIdRef.current = slug;
       setSelectedProjectId(slug);
+      setResolvedDetailProject(undefined);
       pushAppUrl(getPathForPublicRoute('project-detail', slug));
       setRoute('project-detail');
     },
@@ -256,28 +277,22 @@ export default function App() {
 
   const activeProject = useMemo(() => {
     if (route !== 'project-detail') return null;
-    const normalized = decodeURIComponent(selectedProjectId || '').toLowerCase();
-    if (
-      resolvedDetailProject &&
-      (resolvedDetailProject.id.toLowerCase() === normalized ||
-        resolvedDetailProject.slug?.toLowerCase() === normalized)
-    ) {
+    if (resolvedDetailProject !== undefined) {
       return resolvedDetailProject;
     }
+    const normalized = decodeURIComponent(selectedProjectId || '').toLowerCase();
     return (
       [...projects, ...quickProjects].find(
         (p) =>
           p.id.toLowerCase() === normalized ||
           (p.slug && p.slug.toLowerCase() === normalized)
-      ) ||
-      projects[0] ||
-      null
+      ) || null
     );
   }, [route, selectedProjectId, resolvedDetailProject, projects, quickProjects]);
 
   useEffect(() => {
     const pathname =
-      typeof window !== 'undefined' ? window.location.pathname : '/';
+      typeof window !== 'undefined' ? window.location.pathname : currentPathname;
     applySeoToDocument({
       route,
       pathname,
@@ -286,20 +301,21 @@ export default function App() {
       projects,
       siteSettings,
     });
-  }, [route, activeProject, resolvedBlogPost, projects, siteSettings]);
+  }, [route, currentPathname, activeProject, resolvedBlogPost, projects, siteSettings]);
 
   const isHomeView = route === 'home' || route === 'about';
 
   return (
-    <AdminAuthProvider>
-      <div className="min-h-screen bg-[#F4F4EE] text-[#111111] font-sans selection:bg-[#C8F542] selection:text-black">
-        {route === 'admin' || route === 'admin-login' ? (
-          <AdminPortal
-            initialMode={route === 'admin-login' ? 'login' : 'dashboard'}
-            onNavigateHome={handleNavigateHomeFromAdmin}
-            onRouteChange={setRoute}
-            onSettingsSaved={refreshSiteSettings}
-          />
+    <div className="min-h-screen bg-[#F4F4EE] text-[#111111] font-sans selection:bg-[#C8F542] selection:text-black">
+      {route === 'admin' || route === 'admin-login' ? (
+          <Suspense fallback={<PageRouteFallback />}>
+            <AdminPortal
+              initialMode={route === 'admin-login' ? 'login' : 'dashboard'}
+              onNavigateHome={handleNavigateHomeFromAdmin}
+              onRouteChange={setRoute}
+              onSettingsSaved={refreshSiteSettings}
+            />
+          </Suspense>
         ) : (
           <>
             <Navbar
@@ -318,47 +334,56 @@ export default function App() {
               />
             )}
 
-            {route === 'all-work' && (
-              <AllWork
-                setCurrentPage={handleNavigatePublic}
-                setSelectedProjectId={handleSelectProjectId}
-              />
-            )}
+            <Suspense fallback={<PageRouteFallback />}>
+              {route === 'all-work' && (
+                <AllWork
+                  setCurrentPage={handleNavigatePublic}
+                  setSelectedProjectId={handleSelectProjectId}
+                />
+              )}
 
-            {route === 'quick-projects' && (
-              <QuickProjects
-                setCurrentPage={handleNavigatePublic}
-                setSelectedProjectId={handleSelectProjectId}
-              />
-            )}
+              {route === 'quick-projects' && (
+                <QuickProjects
+                  setCurrentPage={handleNavigatePublic}
+                  setSelectedProjectId={handleSelectProjectId}
+                />
+              )}
 
-            {route === 'process' && (
-              <HowIWork setCurrentPage={handleNavigatePublic} />
-            )}
+              {route === 'process' && (
+                <HowIWork setCurrentPage={handleNavigatePublic} />
+              )}
 
-            {route === 'blog' && <Blog onSelectPost={handleSelectBlogSlug} />}
+              {route === 'blog' && <Blog onSelectPost={handleSelectBlogSlug} />}
 
-            {route === 'blog-post' && (
-              <BlogPost
-                slug={selectedBlogSlug}
-                setCurrentPage={handleNavigatePublic}
-                onSelectPost={handleSelectBlogSlug}
-                onNavigateToSection={handleNavigateToSection}
-                siteSettings={siteSettings}
-                onResolvedPost={setResolvedBlogPost}
-              />
-            )}
+              {route === 'blog-post' && (
+                <BlogPost
+                  slug={selectedBlogSlug}
+                  setCurrentPage={handleNavigatePublic}
+                  onSelectPost={handleSelectBlogSlug}
+                  onNavigateToSection={handleNavigateToSection}
+                  siteSettings={siteSettings}
+                  onResolvedPost={setResolvedBlogPost}
+                />
+              )}
 
-            {route === 'project-detail' && (
-              <ProjectDetail
-                selectedProjectId={selectedProjectId}
-                setCurrentPage={handleNavigatePublic}
-                setSelectedProjectId={handleSelectProjectId}
-                onBack={handleBackFromProject}
-                onNavigateToSection={handleNavigateToSection}
-                onResolvedProject={setResolvedDetailProject}
-              />
-            )}
+              {route === 'project-detail' && (
+                <ProjectDetail
+                  selectedProjectId={selectedProjectId}
+                  setCurrentPage={handleNavigatePublic}
+                  setSelectedProjectId={handleSelectProjectId}
+                  onBack={handleBackFromProject}
+                  onNavigateToSection={handleNavigateToSection}
+                  onResolvedProject={setResolvedDetailProject}
+                />
+              )}
+
+              {route === 'not-found' && (
+                <NotFound
+                  setCurrentPage={handleNavigatePublic}
+                  pathname={currentPathname}
+                />
+              )}
+            </Suspense>
 
             <Footer
               setCurrentPage={handleNavigatePublic}
@@ -368,6 +393,5 @@ export default function App() {
           </>
         )}
       </div>
-    </AdminAuthProvider>
   );
 }

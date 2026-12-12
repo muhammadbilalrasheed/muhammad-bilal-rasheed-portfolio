@@ -142,6 +142,9 @@ export default function SelectedWork({ projects, setCurrentPage, setSelectedProj
                         'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop&q=80'
                       }
                       alt={project.title}
+                      width={800}
+                      height={450}
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       loading="lazy"
                     />

@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://muhammdbilalrasheed.online';
+export const SITE_URL = 'https://muhammadbilalrasheed.online';
 
 export type PublicRoute =
   | 'home'
@@ -8,7 +8,8 @@ export type PublicRoute =
   | 'process'
   | 'blog'
   | 'blog-post'
-  | 'project-detail';
+  | 'project-detail'
+  | 'not-found';
 
 export type AppRoute = PublicRoute | 'admin' | 'admin-login';
 
@@ -162,7 +163,7 @@ export function parseAppRoute(pathname: string): ParsedRoute {
     }
   }
 
-  return { route: 'home' };
+  return { route: 'not-found' };
 }
 
 export function getPathForPublicRoute(page: PublicRoute, slug?: string): string {

@@ -1,0 +1,49 @@
+# Muhammad Bilal Rasheed — Web Designer & Developer
+
+> Personal portfolio and writing hub for Muhammad Bilal Rasheed, a web designer and developer partnering directly with founders and product teams from discovery and UX architecture through production engineering and launch.
+
+Canonical site: https://muhammadbilalrasheed.online/
+
+## Overview
+- Role: Web Designer & Frontend Developer
+- Track Record: 10+ years of experience, 300+ completed client projects, 5.0 rating
+- Core Capabilities: Product & UX Design, React & TypeScript Engineering, High-Converting Marketing Websites, E-Commerce Storefronts, Design Systems, Motion & UI Animation, Technical SEO
+
+## Primary Pages
+- [Home](https://muhammadbilalrasheed.online/): Portfolio overview, selected work, process, services, client reviews, FAQs, and project inquiry form
+- [Selected Work & Case Studies](https://muhammadbilalrasheed.online/work): Complete archive of client websites, SaaS dashboards, apps, and e-commerce builds
+- [About](https://muhammadbilalrasheed.online/about): Background, engineering approach, and collaboration model
+- [How I Work](https://muhammadbilalrasheed.online/how-i-work): 7-step design-to-launch delivery process
+- [Quick Projects](https://muhammadbilalrasheed.online/quick-projects): Standalone tools, UI widgets, and rapid builds
+- [Blog & Insights](https://muhammadbilalrasheed.online/blog): Articles on design systems, React/TypeScript frontend architecture, Core Web Vitals, technical SEO, and client work
+
+## Featured Case Studies
+- [Uray – Natural Beauty & Cosmetics Store](https://muhammadbilalrasheed.online/work/uray)
+- [MedCity – Healthcare Clinic & Doctor Appointment Platform](https://muhammadbilalrasheed.online/work/medcity)
+- [Beauten – Modern Skincare & Cosmetics E-Commerce](https://muhammadbilalrasheed.online/work/beauten)
+- [Psychology & Therapy Clinic – Patient Portal](https://muhammadbilalrasheed.online/work/psychology-therapy-clinic)
+- [Anon – Fashion & Streetwear Multi-Category Store](https://muhammadbilalrasheed.online/work/anon)
+- [Full Page Shot – Chrome Extension & Capture Utility](https://muhammadbilalrasheed.online/work/full-page-shot)
+- [Dine Market – Interactive Apparel Storefront](https://muhammadbilalrasheed.online/work/dine-market)
+- [TechPlace – Electronics & Gadgets E-Commerce](https://muhammadbilalrasheed.online/work/techplace)
+- [Bean Scene – Specialty Coffee Ordering Web App](https://muhammadbilalrasheed.online/work/bean-scene)
+- [Pizza Palette – Interactive Restaurant & Custom Order Builder](https://muhammadbilalrasheed.online/work/pizza-palette)
+- [Krycha Store – Lifestyle & Accessories Store](https://muhammadbilalrasheed.online/work/krycha-store)
+- [Faisalabad Speech Diagnostics – Healthcare Booking Platform](https://muhammadbilalrasheed.online/work/faisalabad-speech-diagnostics)
+
+## Published Blog Articles
+- [Design Systems That Survive Real Product Velocity](https://muhammadbilalrasheed.online/blog/design-systems-that-survive-real-product-velocity)
+- [Shipping Clean React & TypeScript Frontends Without Bloat](https://muhammadbilalrasheed.online/blog/shipping-clean-react-typescript-frontends-without-bloat)
+- [Technical SEO Checklist for Single-Page React Apps](https://muhammadbilalrasheed.online/blog/technical-seo-checklist-for-single-page-react-apps)
+- [Using AI Tools Inside a 1-on-1 Design & Engineering Workflow](https://muhammadbilalrasheed.online/blog/using-ai-tools-in-a-1-on-1-design-engineering-workflow)
+- [Why Founders Prefer Working Directly With One Creative Partner](https://muhammadbilalrasheed.online/blog/why-founders-prefer-working-directly-with-a-creative-partner)
+- [Anatomy of a Clean Beauty & Cosmetics E-Commerce Storefront](https://muhammadbilalrasheed.online/blog/anatomy-of-a-high-converting-beauty-ecommerce-storefront)
+- [Mobile-First Responsiveness Patterns for Content-Heavy Pages](https://muhammadbilalrasheed.online/blog/mobile-first-responsiveness-patterns-for-content-heavy-pages)
+- [Core Web Vitals in Plain English for Business Owners](https://muhammadbilalrasheed.online/blog/core-web-vitals-in-plain-english-for-business-owners)
+- [Structuring Tailwind CSS v4 for Long-Term Maintenance](https://muhammadbilalrasheed.online/blog/structuring-tailwind-css-v4-for-clean-long-term-maintenance)
+- [Structuring Pages & JSON-LD Schema for Modern Search](https://muhammadbilalrasheed.online/blog/structuring-content-and-schema-for-modern-search-and-ai-answers)
+- [Fixed-Price vs. Retainer: How to Scope Web Projects Fairly](https://muhammadbilalrasheed.online/blog/fixed-price-vs-retainer-how-to-scope-web-projects-fairly)
+- [Designing Calm, Trust-Focused Booking Flows for Healthcare Clinics](https://muhammadbilalrasheed.online/blog/designing-calm-trust-focused-patient-flows-for-clinics)
+
+## Exclusions
+- `/admin` and `/admin/login` are private administration portals and are disallowed from indexing.

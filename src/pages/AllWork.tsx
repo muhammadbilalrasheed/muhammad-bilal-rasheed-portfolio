@@ -157,6 +157,9 @@ export default function AllWork({ setCurrentPage, setSelectedProjectId }: AllWor
                     <img
                       src={imageSrc}
                       alt={project.title}
+                      width={800}
+                      height={500}
+                      decoding="async"
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       loading="lazy"
                       referrerPolicy="no-referrer"
@@ -217,6 +220,9 @@ export default function AllWork({ setCurrentPage, setSelectedProjectId }: AllWor
                     <img
                       src={imageSrc}
                       alt={project.title}
+                      width={800}
+                      height={500}
+                      decoding="async"
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       loading="lazy"
                       referrerPolicy="no-referrer"

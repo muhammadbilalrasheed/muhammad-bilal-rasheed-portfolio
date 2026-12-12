@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAdminAuth } from '../context/AdminAuthContext';
+import { AdminAuthProvider, useAdminAuth } from '../context/AdminAuthContext';
 import AdminLayout from '../components/admin/AdminLayout';
 import AdminDashboard from './AdminDashboard';
 import AdminProjects from './AdminProjects';
@@ -47,7 +47,7 @@ const tabTitles: Record<AdminTab, string> = {
   messages: 'Messages',
 };
 
-export default function AdminPortal({
+function AdminPortalInner({
   onNavigateHome,
   onRouteChange,
   onSettingsSaved,
@@ -311,5 +311,13 @@ export default function AdminPortal({
       )}
       <Toast toast={portalToast} onClose={() => setPortalToast(null)} />
     </AdminLayout>
+  );
+}
+
+export default function AdminPortal(props: AdminPortalProps) {
+  return (
+    <AdminAuthProvider>
+      <AdminPortalInner {...props} />
+    </AdminAuthProvider>
   );
 }

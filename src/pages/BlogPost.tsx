@@ -62,7 +62,10 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
             key={idx}
             src={src}
             alt={alt}
+            width={1200}
+            height={675}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="my-4 rounded-2xl max-w-full h-auto border border-slate-200"
           />
@@ -161,6 +164,9 @@ function ArticleCoverImage({
     <img
       src={src}
       alt={alt}
+      width={1200}
+      height={675}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className="w-full h-full object-cover"
@@ -546,6 +552,9 @@ export default function BlogPost({
                   <img
                     src={authorAvatar}
                     alt={authorName}
+                    width={40}
+                    height={40}
+                    decoding="async"
                     onError={() => setAuthorImgFailed(true)}
                     className="w-full h-full object-cover"
                   />
@@ -782,6 +791,10 @@ export default function BlogPost({
                   <img
                     src={authorAvatar}
                     alt={authorName}
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
                     onError={() => setAuthorImgFailed(true)}
                     className="w-full h-full object-cover"
                   />

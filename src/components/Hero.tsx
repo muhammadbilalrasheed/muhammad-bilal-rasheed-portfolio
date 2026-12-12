@@ -89,9 +89,9 @@ export default function Hero({
 
             {/* Desktop client avatars */}
             <div className="hidden sm:flex -space-x-2">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Client" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
-              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Client" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
-              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80" alt="Client" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Client" width={44} height={44} decoding="async" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Client" width={44} height={44} decoding="async" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
+              <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80" alt="Client" width={44} height={44} decoding="async" className="w-7 h-7 lg:w-11 lg:h-11 rounded-full border-2 border-white object-cover" />
             </div>
 
             <span className="px-3 py-1 sm:px-2.5 sm:py-0.5 lg:px-3.5 lg:py-1 rounded-full bg-black text-white text-xs sm:text-[11px] lg:text-sm font-bold whitespace-nowrap">
@@ -198,6 +198,9 @@ export default function Hero({
                           'https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?w=900&auto=format&fit=crop&q=80'
                         }
                         alt={p.title}
+                        width={400}
+                        height={288}
+                        decoding="async"
                         className="w-full h-full object-cover"
                         loading="eager"
                       />

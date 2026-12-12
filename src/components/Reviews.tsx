@@ -231,6 +231,10 @@ export default function Reviews() {
               <img
                 src={activeVideo.photo}
                 alt={activeVideo.author}
+                width={600}
+                height={720}
+                loading="lazy"
+                decoding="async"
                 className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out ${
                   isPlayingVideo ? 'scale-105 brightness-50' : 'group-hover:scale-105'
                 }`}

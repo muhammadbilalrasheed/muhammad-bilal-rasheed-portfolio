@@ -182,6 +182,9 @@ export default function Navbar({
                 <img
                   src={readyAvatarSrc}
                   alt={displayName}
+                  width={48}
+                  height={48}
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               ) : isAvatarPending ? (
@@ -319,16 +322,28 @@ export default function Navbar({
                     <img
                       src="https://images.unsplash.com/photo-1551650975-87deedd944c3?w=400&auto=format&fit=crop&q=80"
                       alt="Sportefy App"
+                      width={160}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
                       className="h-16 w-full object-cover rounded-lg border border-white/15 -rotate-2 group-hover/card:rotate-0 transition-transform duration-300"
                     />
                     <img
                       src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&auto=format&fit=crop&q=80"
                       alt="Shopl Ecommerce"
+                      width={160}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
                       className="h-16 w-full object-cover rounded-lg border border-white/15 translate-y-1 transition-transform duration-300"
                     />
                     <img
                       src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&auto=format&fit=crop&q=80"
                       alt="Cofe Cloud POS"
+                      width={160}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
                       className="h-16 w-full object-cover rounded-lg border border-white/15 rotate-2 group-hover/card:rotate-0 transition-transform duration-300"
                     />
                   </div>
@@ -366,16 +381,28 @@ export default function Navbar({
                     <img
                       src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400&auto=format&fit=crop&q=80"
                       alt="TaskPulse Quick"
+                      width={160}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
                       className="h-16 w-full object-cover rounded-lg border border-slate-200 -rotate-2 group-hover/card:rotate-0 transition-transform duration-300"
                     />
                     <img
                       src="https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=400&auto=format&fit=crop&q=80"
                       alt="Aura Icon Kit"
+                      width={160}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
                       className="h-16 w-full object-cover rounded-lg border border-slate-200 translate-y-1 transition-transform duration-300"
                     />
                     <img
                       src="https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?w=400&auto=format&fit=crop&q=80"
                       alt="YieldCalc Pro"
+                      width={160}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
                       className="h-16 w-full object-cover rounded-lg border border-slate-200 rotate-2 group-hover/card:rotate-0 transition-transform duration-300"
                     />
                   </div>
@@ -449,6 +476,9 @@ export default function Navbar({
                   <img
                     src={readyAvatarSrc}
                     alt={displayName}
+                    width={40}
+                    height={40}
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 ) : isAvatarPending ? (
