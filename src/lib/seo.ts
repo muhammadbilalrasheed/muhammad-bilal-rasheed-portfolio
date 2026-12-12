@@ -35,17 +35,28 @@ function resolveAbsoluteUrl(urlOrPath: string | undefined, fallbackUrl: string):
   return raw.startsWith('/') ? `${origin}${raw}` : `${origin}/${raw}`;
 }
 
+function isRealProfileUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return false;
+    }
+    const cleanPath = parsed.pathname.replace(/\/+$/, '');
+    return cleanPath.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 function getLinkedSocialUrls(siteSettings?: SiteSettings | null): string[] {
-  const configured = (siteSettings?.socialLinks || [])
-    .map((l) => l.url?.trim())
-    .filter((u): u is string => Boolean(u));
+  if (!siteSettings) return [];
 
-  const urls =
-    configured.length > 0
-      ? configured
-      : ['https://linkedin.com', siteSettings?.upworkUrl?.trim() || 'https://upwork.com'];
+  const configured = [
+    ...(siteSettings.socialLinks || []).map((l) => l.url?.trim() || ''),
+    siteSettings.upworkUrl?.trim() || '',
+  ].filter(Boolean);
 
-  return Array.from(new Set(urls.filter((u) => /^https?:\/\//i.test(u))));
+  return Array.from(new Set(configured.filter(isRealProfileUrl)));
 }
 
 function upsertMetaTag(
