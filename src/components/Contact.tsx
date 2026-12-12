@@ -34,6 +34,7 @@ export default function Contact({ siteSettings }: ContactProps) {
     budget: '$5k - $10k',
     message: ''
   });
+  const [honeypot, setHoneypot] = useState('');
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formLoading, setFormLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -69,20 +70,70 @@ export default function Contact({ siteSettings }: ContactProps) {
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormLoading(true);
     setFormError(null);
+
+    // Spam honeypot: if filled, silently pretend success without touching Firestore
+    if (honeypot.trim()) {
+      setFormLoading(true);
+      setTimeout(() => {
+        setFormLoading(false);
+        setFormSubmitted(true);
+      }, 350);
+      return;
+    }
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (!trimmedName) {
+      setFormError('Please enter your name.');
+      return;
+    }
+    if (trimmedName.length > 100) {
+      setFormError('Your name cannot exceed 100 characters.');
+      return;
+    }
+
+    if (!trimmedEmail) {
+      setFormError('Please enter your email address.');
+      return;
+    }
+    if (trimmedEmail.length > 254) {
+      setFormError('Email address cannot exceed 254 characters.');
+      return;
+    }
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setFormError('Please enter a valid email address.');
+      return;
+    }
+
+    if (!trimmedMessage) {
+      setFormError('Please enter your project details.');
+      return;
+    }
+    if (trimmedMessage.length > 5000) {
+      setFormError('Project details cannot exceed 5000 characters.');
+      return;
+    }
+
+    setFormLoading(true);
     try {
       await submitContactMessage({
-        name: formData.name,
-        email: formData.email,
+        name: trimmedName,
+        email: trimmedEmail,
         service: formData.service,
         budget: formData.budget,
-        message: formData.message,
+        message: trimmedMessage,
       });
       setFormSubmitted(true);
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to submit contact message:', err);
-      setFormError('Could not send your inquiry right now. Please try again.');
+      const msg =
+        (err as { message?: string })?.message ||
+        'Could not send your inquiry right now. Please try again.';
+      setFormError(msg);
     } finally {
       setFormLoading(false);
     }
@@ -149,6 +200,7 @@ export default function Contact({ siteSettings }: ContactProps) {
                 onClick={() => {
                   setFormSubmitted(false);
                   setFormData({ name: '', email: '', service: 'Web Design & Dev', budget: '$5k - $10k', message: '' });
+                  setHoneypot('');
                 }}
                 className="px-6 py-3 rounded-xl bg-black text-white font-semibold text-sm hover:bg-slate-900 transition-colors"
               >
@@ -156,15 +208,36 @@ export default function Contact({ siteSettings }: ContactProps) {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleContactSubmit} className="space-y-6">
+            <form onSubmit={handleContactSubmit} noValidate className="space-y-6">
+              {/* Spam Honeypot - hidden from real users */}
+              <div
+                className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none -z-10"
+                aria-hidden="true"
+              >
+                <label htmlFor="contact_website_url_hp">Leave this field blank</label>
+                <input
+                  type="text"
+                  id="contact_website_url_hp"
+                  name="website_url_hp"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Your Name *</label>
                   <input
                     type="text"
                     required
+                    maxLength={100}
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, name: e.target.value });
+                      if (formError) setFormError(null);
+                    }}
                     placeholder="e.g. Sarah Connor"
                     className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:border-black focus:bg-white transition-all text-sm font-medium"
                   />
@@ -174,8 +247,12 @@ export default function Contact({ siteSettings }: ContactProps) {
                   <input
                     type="email"
                     required
+                    maxLength={254}
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, email: e.target.value });
+                      if (formError) setFormError(null);
+                    }}
                     placeholder="sarah@company.com"
                     className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:border-black focus:bg-white transition-all text-sm font-medium"
                   />
@@ -218,8 +295,12 @@ export default function Contact({ siteSettings }: ContactProps) {
                 <textarea
                   required
                   rows={4}
+                  maxLength={5000}
                   value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  onChange={(e) => {
+                    setFormData({ ...formData, message: e.target.value });
+                    if (formError) setFormError(null);
+                  }}
                   placeholder="Tell me about your product vision, goals, and desired launch date..."
                   className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:border-black focus:bg-white transition-all text-sm font-medium resize-none"
                 />

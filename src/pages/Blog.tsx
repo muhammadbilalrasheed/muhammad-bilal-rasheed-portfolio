@@ -19,6 +19,7 @@ import {
   getPublishedBlogPosts,
   subscribeToNewsletter,
 } from '../lib/blog';
+import { isSafeCoverImageUrl } from '../lib/blogFormat';
 
 type SortOption = 'newest' | 'oldest' | 'az';
 type LayoutMode = 'grid' | 'list';
@@ -37,7 +38,9 @@ function BlogCoverImage({ src, alt, category, className = '' }: BlogCoverImagePr
     setFailed(false);
   }, [src]);
 
-  if (!src || failed) {
+  const isSafeSrc = isSafeCoverImageUrl(src);
+
+  if (!src || failed || !isSafeSrc) {
     return (
       <div
         className={`w-full h-full bg-gradient-to-br from-[#181818] via-[#22241c] to-[#111111] flex flex-col justify-between p-5 select-none ${className}`}
@@ -77,6 +80,7 @@ export default function Blog({ onSelectPost }: BlogProps) {
   const [layoutMode, setLayoutMode] = useState<LayoutMode>('grid');
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterHoneypot, setNewsletterHoneypot] = useState('');
   const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
   const [newsletterError, setNewsletterError] = useState<string | null>(null);
   const [newsletterSuccess, setNewsletterSuccess] = useState(false);
@@ -185,9 +189,32 @@ export default function Blog({ onSelectPost }: BlogProps) {
     setNewsletterError(null);
     setNewsletterSuccess(false);
 
+    // Spam honeypot: if filled, silently pretend success without writing to Firestore
+    if (newsletterHoneypot.trim()) {
+      setNewsletterSubmitting(true);
+      setTimeout(() => {
+        setNewsletterSubmitting(false);
+        setNewsletterSuccess(true);
+        setNewsletterEmail('');
+        setNewsletterHoneypot('');
+      }, 350);
+      return;
+    }
+
     const trimmed = newsletterEmail.trim();
     if (!trimmed) {
       setNewsletterError('Please enter your email address.');
+      return;
+    }
+
+    if (trimmed.length > 254) {
+      setNewsletterError('Email address cannot exceed 254 characters.');
+      return;
+    }
+
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!EMAIL_REGEX.test(trimmed)) {
+      setNewsletterError('Please enter a valid email address.');
       return;
     }
 
@@ -196,6 +223,7 @@ export default function Blog({ onSelectPost }: BlogProps) {
       await subscribeToNewsletter(trimmed);
       setNewsletterSuccess(true);
       setNewsletterEmail('');
+      setNewsletterHoneypot('');
     } catch (err) {
       const msg =
         err instanceof Error && err.message
@@ -746,13 +774,31 @@ export default function Blog({ onSelectPost }: BlogProps) {
             </p>
           </div>
 
-          <form onSubmit={handleNewsletterSubmit} noValidate className="space-y-3">
+          <form onSubmit={handleNewsletterSubmit} noValidate className="space-y-3 relative">
+            {/* Spam Honeypot - hidden from real users */}
+            <div
+              className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none -z-10"
+              aria-hidden="true"
+            >
+              <label htmlFor="blog_newsletter_website_url_hp">Leave this field blank</label>
+              <input
+                type="text"
+                id="blog_newsletter_website_url_hp"
+                name="website_url_hp"
+                tabIndex={-1}
+                autoComplete="off"
+                value={newsletterHoneypot}
+                onChange={(e) => setNewsletterHoneypot(e.target.value)}
+              />
+            </div>
+
             <label htmlFor="blog-newsletter-email" className="sr-only">
               Email address
             </label>
             <input
               id="blog-newsletter-email"
               type="email"
+              maxLength={254}
               value={newsletterEmail}
               onChange={(e) => {
                 setNewsletterEmail(e.target.value);

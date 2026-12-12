@@ -229,3 +229,115 @@ export function extractBlogHeadings(content: string): BlogHeadingItem[] {
     )
     .map(({ id, text, level }) => ({ id, text, level }));
 }
+
+/**
+ * Validate that a URL is safe for an <a> tag href attribute.
+ * Requirements:
+ * - Only allow http://, https://, mailto:, and internal paths starting with /
+ * - In-page anchor links starting with # are also permitted
+ * - Explicitly block javascript:, data:, vbscript:, and protocol-relative // URLs
+ */
+export function isSafeLinkHref(rawUrl: string): boolean {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return false;
+
+  // Block protocol-relative or backslash-prefixed URLs (e.g. //evil.com, /\evil.com, \\evil.com)
+  if (
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('/\\') ||
+    trimmed.startsWith('\\\\') ||
+    trimmed.startsWith('\\/')
+  ) {
+    return false;
+  }
+
+  // Allow safe internal relative paths (e.g. /work, /blog, /blog/slug) and anchor hashes (#section)
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return true;
+  }
+  if (trimmed.startsWith('#')) {
+    return true;
+  }
+
+  // Pre-filter dangerous pseudo-protocols even with whitespace/control characters
+  const stripped = trimmed.replace(/[\x00-\x20\s]+/g, '').toLowerCase();
+  if (
+    stripped.startsWith('javascript:') ||
+    stripped.startsWith('data:') ||
+    stripped.startsWith('vbscript:') ||
+    stripped.startsWith('file:') ||
+    stripped.startsWith('blob:')
+  ) {
+    return false;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    const protocol = parsed.protocol.toLowerCase();
+    return protocol === 'https:' || protocol === 'http:' || protocol === 'mailto:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Validate that an image source URL in blog content is safe.
+ * Requirements:
+ * - Content-embedded images must ONLY allow https:// URLs
+ * - Explicitly blocks http://, javascript:, data:, vbscript:, and protocol-relative // URLs
+ */
+export function isSafeContentImageUrl(rawUrl: string): boolean {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return false;
+
+  if (
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('/\\') ||
+    trimmed.startsWith('\\\\') ||
+    trimmed.startsWith('\\/')
+  ) {
+    return false;
+  }
+
+  const stripped = trimmed.replace(/[\x00-\x20\s]+/g, '').toLowerCase();
+  if (
+    stripped.startsWith('javascript:') ||
+    stripped.startsWith('data:') ||
+    stripped.startsWith('vbscript:') ||
+    stripped.startsWith('file:') ||
+    stripped.startsWith('blob:')
+  ) {
+    return false;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol.toLowerCase() === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Validates cover image URLs (permits https:// and safe internal relative asset paths starting with /).
+ */
+export function isSafeCoverImageUrl(rawUrl: string): boolean {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return false;
+
+  if (
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('/\\') ||
+    trimmed.startsWith('\\\\') ||
+    trimmed.startsWith('\\/')
+  ) {
+    return false;
+  }
+
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return true;
+  }
+
+  return isSafeContentImageUrl(trimmed);
+}
+

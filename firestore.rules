@@ -8,6 +8,31 @@ service cloud.firestore {
     function isValidEmail(email) {
       return email is string && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') && email.size() <= 254;
     }
+    function isValidIsoDate(dateStr) {
+      return dateStr is string && dateStr.size() <= 40 && dateStr.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$');
+    }
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'service', 'services', 'budget', 'message', 'read', 'replied', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'email', 'service', 'services', 'budget', 'message', 'read', 'replied', 'status', 'createdAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        isValidEmail(data.email) &&
+        data.service is string && data.service.size() <= 100 &&
+        data.services is list && data.services.size() <= 5 &&
+        data.budget is string && data.budget.size() <= 50 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 5000 &&
+        data.read == false &&
+        data.replied == false &&
+        data.status == 'new' &&
+        isValidIsoDate(data.createdAt);
+    }
+    function isValidNewsletterSubscriber(data) {
+      return data.keys().hasAll(['email', 'source', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'source', 'status', 'createdAt']) &&
+        isValidEmail(data.email) &&
+        data.source is string && data.source.size() <= 50 &&
+        (data.status == 'active' || data.status == 'subscribed') &&
+        isValidIsoDate(data.createdAt);
+    }
 
     match /projects/{docId} {
       allow read: if true;
@@ -34,11 +59,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /contactMessages/{docId} {
-      allow create: if true;
+      allow create: if isValidContactMessage(request.resource.data);
       allow read, update, delete: if isAdmin();
     }
     match /contacts/{docId} {
-      allow create: if true;
+      allow create: if isValidContactMessage(request.resource.data);
       allow read, update, delete: if isAdmin();
     }
     match /users/{userId} {
@@ -49,7 +74,7 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
     match /newsletterSubscribers/{docId} {
-      allow create: if isValidEmail(request.resource.data.email);
+      allow create: if isValidNewsletterSubscriber(request.resource.data);
       allow read, delete: if isAdmin();
       allow update: if false;
     }

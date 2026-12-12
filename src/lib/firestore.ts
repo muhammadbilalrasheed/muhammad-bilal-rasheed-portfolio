@@ -716,14 +716,29 @@ export async function submitContactMessage(payload: {
   budget?: string;
   message: string;
 }): Promise<string> {
+  const cleanName = payload.name.trim();
+  const cleanEmail = payload.email.trim();
+  const cleanMessage = payload.message.trim();
+
+  if (!cleanName || cleanName.length > 100) {
+    throw new Error('Your name is required and cannot exceed 100 characters.');
+  }
+  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!cleanEmail || cleanEmail.length > 254 || !EMAIL_PATTERN.test(cleanEmail)) {
+    throw new Error('A valid email address (max 254 characters) is required.');
+  }
+  if (!cleanMessage || cleanMessage.length > 5000) {
+    throw new Error('Message details cannot exceed 5000 characters.');
+  }
+
   const cleanService = (payload.service || '').trim();
   const docData: Record<string, unknown> = {
-    name: payload.name.trim(),
-    email: payload.email.trim(),
+    name: cleanName,
+    email: cleanEmail,
     service: cleanService,
     services: cleanService ? [cleanService] : [],
     budget: (payload.budget || '').trim(),
-    message: payload.message.trim(),
+    message: cleanMessage,
     read: false,
     replied: false,
     status: 'new',

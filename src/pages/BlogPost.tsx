@@ -22,6 +22,9 @@ import {
 import {
   BlogContentBlock,
   extractBlogHeadings,
+  isSafeContentImageUrl,
+  isSafeCoverImageUrl,
+  isSafeLinkHref,
   parseBlogContent,
 } from '../lib/blogFormat';
 
@@ -34,25 +37,39 @@ interface BlogPostProps {
   onResolvedPost?: (post: BlogPostModel | null) => void;
 }
 
-function isSafeHref(rawUrl: string): boolean {
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return false;
-  if (trimmed.startsWith('/') || trimmed.startsWith('#')) return true;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
-
 function renderInlineMarkdown(text: string): React.ReactNode[] {
+  // Tokenize markdown formatting:
+  // 1. Content images: ![alt](url)
+  // 2. Bold: **text**
+  // 3. Italic: *text*
+  // 4. Inline code: `code`
+  // 5. Links: [label](url)
   const tokenRegex =
-    /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+    /(!\[[^\]]*\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
   const parts = text.split(tokenRegex);
 
   return parts.map((part, idx) => {
     if (!part) return null;
+
+    // Content image: ![alt](url) -> only https:// URLs allowed
+    const imgMatch = part.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (imgMatch) {
+      const alt = imgMatch[1];
+      const src = imgMatch[2].trim();
+      if (isSafeContentImageUrl(src)) {
+        return (
+          <img
+            key={idx}
+            src={src}
+            alt={alt}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="my-4 rounded-2xl max-w-full h-auto border border-slate-200"
+          />
+        );
+      }
+      return <React.Fragment key={idx}>[Image: {alt || 'blocked'}]</React.Fragment>;
+    }
 
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
@@ -85,7 +102,8 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
     if (linkMatch) {
       const label = linkMatch[1];
       const href = linkMatch[2].trim();
-      if (isSafeHref(href)) {
+      // Requirement: http://, https://, mailto:, and internal / paths only. Block javascript:, data:, //, etc.
+      if (isSafeLinkHref(href)) {
         const external = /^https?:\/\//i.test(href);
         return (
           <a
@@ -100,9 +118,11 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
           </a>
         );
       }
+      // Unsafe link: render label as inert text only
       return <React.Fragment key={idx}>{label}</React.Fragment>;
     }
 
+    // Raw HTML (e.g. <script>, <img onerror>, <iframe>) renders as inert text node via React JSX
     return <React.Fragment key={idx}>{part}</React.Fragment>;
   });
 }
@@ -122,7 +142,9 @@ function ArticleCoverImage({
     setFailed(false);
   }, [src]);
 
-  if (!src || failed) {
+  const isSafeSrc = isSafeCoverImageUrl(src);
+
+  if (!src || failed || !isSafeSrc) {
     return (
       <div className="w-full h-full bg-gradient-to-br from-[#181818] via-[#22241c] to-[#111111] flex flex-col justify-between p-6 sm:p-10 select-none">
         <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#C8F542] text-[#111111] text-xs font-bold uppercase tracking-wider w-max">

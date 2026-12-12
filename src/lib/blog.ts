@@ -275,8 +275,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  */
 export async function subscribeToNewsletter(email: string): Promise<string> {
   const normalizedEmail = email.trim().toLowerCase();
-  if (!normalizedEmail || !EMAIL_PATTERN.test(normalizedEmail)) {
-    throw new Error('Please enter a valid email address.');
+  if (!normalizedEmail || normalizedEmail.length > 254 || !EMAIL_PATTERN.test(normalizedEmail)) {
+    throw new Error('Please enter a valid email address (max 254 characters).');
   }
 
   const docRef = await addDoc(collection(db, 'newsletterSubscribers'), {
